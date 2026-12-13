@@ -27,6 +27,7 @@
 |---|---|
 | **Hoy** | Te dice qué día de la rutina toca, cómo vas en la semana y abre la música del día |
 | **Sesión** | Calentamiento guiado, series con kg y repeticiones, variantes por ejercicio, video de técnica, temporizador de descanso con aviso a los 10 s, cuenta 3-2-1 y voz |
+| **Modo gimnasio** | Botones − / + para kg y reps, repetir la serie anterior con un toque y marcar la serie tocando su número |
 | **Sobrecarga progresiva** | Si completas el tope del rango en todas las series, sugiere cuánto peso subir y lo deja precargado |
 | **Plan** | 4 días (empuje, jalón, pierna, estética + calistenia) con editor de rutinas: nombre, series, objetivo, descanso, tipo y orden |
 | **Constancia** | Racha en semanas, mapa de días entrenados, gráfica por ejercicio o medida, medidas corporales, fotos de progreso (solo en el dispositivo), progresiones de calistenia e historial |
@@ -40,6 +41,7 @@
 - Recordatorios con alarma exacta los días y la hora que elijas; no suenan si ese día ya entrenaste
 - La pantalla se mantiene encendida durante la sesión
 - Vibración y voz en español nativas
+- Videos de técnica dentro de la app, con pantalla completa y opción de fijar un video por ejercicio
 - Botón atrás que pausa la sesión en vez de cerrar la app
 
 <p align="center">
@@ -68,6 +70,7 @@ web/index.html  ──►  android/app/src/main/assets/index.html
           window.Android │  @JavascriptInterface
                          ▼
    MainActivity ── Reminders ── ReminderReceiver / BootReceiver
+        └── VideoDialog (videos de técnica)
 ```
 
 ## Estructura
@@ -83,7 +86,8 @@ forja/
 │   │   │   ├── MainActivity.java
 │   │   │   ├── Reminders.java
 │   │   │   ├── ReminderReceiver.java
-│   │   │   └── BootReceiver.java
+│   │   │   ├── BootReceiver.java
+│   │   │   └── VideoDialog.java
 │   │   └── res/              # Ícono, colores y textos
 │   └── COMO-COMPILAR.md
 └── docs/                     # Logo y capturas

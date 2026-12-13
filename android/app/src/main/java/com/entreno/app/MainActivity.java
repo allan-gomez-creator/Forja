@@ -37,6 +37,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.Locale;
 
 /**
@@ -245,6 +248,25 @@ public class MainActivity extends AppCompatActivity {
                 i.putExtra(Intent.EXTRA_SUBJECT, "Respaldo de Forja");
                 i.putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(i, "Guardar respaldo"));
+            });
+        }
+
+        /** Abre el video de técnica dentro de la app. "key" identifica el ejercicio y su variante. */
+        @JavascriptInterface
+        public void openVideo(String url, String title, String key) {
+            if (url == null || !url.startsWith("https://")) return;
+            runOnUiThread(() -> {
+                VideoDialog d = new VideoDialog(MainActivity.this, url, title == null ? "" : title, pinned -> {
+                    JSONObject o = new JSONObject();
+                    try {
+                        o.put("key", key);
+                        o.put("url", pinned);
+                    } catch (JSONException ignored) {
+                        return;
+                    }
+                    web.evaluateJavascript("window.onVideoPinned && window.onVideoPinned(" + o + ")", null);
+                });
+                d.show();
             });
         }
 
