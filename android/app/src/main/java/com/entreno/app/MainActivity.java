@@ -10,6 +10,16 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
@@ -30,6 +40,9 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -59,6 +72,17 @@ public class MainActivity extends AppCompatActivity {
     private ActivityResultLauncher<String> pickFile;
     private ActivityResultLauncher<String> askNotif;
 
+    // Bloqueo con huella / rostro / PIN
+    private static final int AUTHS = BiometricManager.Authenticators.BIOMETRIC_WEAK
+            | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+    private SharedPreferences lockPrefs;
+    private FrameLayout lockView;
+    private boolean locked = false;
+    private boolean prompting = false;
+    private long hiddenAt = 0L;
+    private BiometricPrompt bio;
+    private boolean enablingMode = false;
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +100,29 @@ public class MainActivity extends AppCompatActivity {
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        lockPrefs = getSharedPreferences("bloqueo", MODE_PRIVATE);
+        buildLockView(root, night);
+        // El BiometricPrompt se crea una sola vez en onCreate, como recomienda Android
+        bio = new BiometricPrompt(this, ContextCompat.getMainExecutor(this),
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        prompting = false;
+                        if (enablingMode) {
+                            lockPrefs.edit().putBoolean("on", true).apply();
+                            web.evaluateJavascript("window.onLockSet && window.onLockSet(true)", null);
+                        } else {
+                            locked = false;
+                            lockView.setVisibility(View.GONE);
+                        }
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int code, CharSequence msg) {
+                        prompting = false;
+                        if (enablingMode) web.evaluateJavascript("window.onLockSet && window.onLockSet(false)", null);
+                    }
+                });
 
         WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), root);
         bars.setAppearanceLightStatusBars(!night);
@@ -158,6 +205,10 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (locked) {
+                    moveTaskToBack(true);
+                    return;
+                }
                 web.evaluateJavascript("window.onAndroidBack ? window.onAndroidBack() : false", value -> {
                     if (!"true".equals(value)) {
                         setEnabled(false);
@@ -168,11 +219,124 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        if (lockEnabled()) showLock();
+
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
             web.loadUrl(START_URL);
         }
+    }
+
+    // ---------- Bloqueo ----------
+
+    private boolean lockEnabled() {
+        return lockPrefs.getBoolean("on", false) && canLock();
+    }
+
+    private boolean canLock() {
+        return BiometricManager.from(this).canAuthenticate(AUTHS) == BiometricManager.BIOMETRIC_SUCCESS;
+    }
+
+    private int lockMinutes() {
+        return lockPrefs.getInt("min", 10);
+    }
+
+    private int dp(int v) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+    }
+
+    /** Pantalla que tapa la app mientras está bloqueada. */
+    private void buildLockView(FrameLayout root, boolean night) {
+        lockView = new FrameLayout(this);
+        lockView.setBackgroundColor(night ? 0xFF0C0C0C : 0xFFFFFFFF);
+        lockView.setClickable(true);
+        lockView.setFocusable(true);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.mipmap.ic_launcher);
+        col.addView(logo, new LinearLayout.LayoutParams(dp(96), dp(96)));
+
+        TextView title = new TextView(this);
+        title.setText("Forja");
+        title.setTextColor(night ? 0xFFF3F3F1 : 0xFF0C0C0C);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36);
+        title.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD_ITALIC));
+        title.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        tp.topMargin = dp(12);
+        col.addView(title, tp);
+
+        TextView sub = new TextView(this);
+        sub.setText("Bloqueada por seguridad");
+        sub.setTextColor(0xFF8A8A85);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        sub.setGravity(Gravity.CENTER);
+        col.addView(sub);
+
+        TextView btn = new TextView(this);
+        btn.setText("Desbloquear");
+        btn.setTextColor(0xFFFFFFFF);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xFFDC3019);
+        g.setCornerRadius(dp(18));
+        btn.setBackground(g);
+        btn.setClickable(true);
+        btn.setFocusable(true);
+        btn.setOnClickListener(v -> prompt(false));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(240), dp(56));
+        bp.topMargin = dp(28);
+        col.addView(btn, bp);
+
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        lockView.addView(col, cp);
+        lockView.setVisibility(View.GONE);
+        root.addView(lockView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    private void showLock() {
+        locked = true;
+        lockView.setVisibility(View.VISIBLE);
+        lockView.bringToFront();
+        lockView.post(() -> prompt(false));
+    }
+
+    /** Pide huella, rostro o PIN. enabling = true cuando se está activando el bloqueo desde Ajustes. */
+    private void prompt(boolean enabling) {
+        if (prompting || bio == null) return;
+        prompting = true;
+        enablingMode = enabling;
+        BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle(enabling ? "Activar bloqueo de Forja" : "Desbloquear Forja")
+                .setSubtitle("Usa tu huella, tu rostro o el PIN del celular")
+                .setAllowedAuthenticators(AUTHS)
+                .build();
+        bio.authenticate(info);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!locked) hiddenAt = SystemClock.elapsedRealtime();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (lockView != null && !locked && lockEnabled() && hiddenAt > 0
+                && SystemClock.elapsedRealtime() - hiddenAt >= lockMinutes() * 60_000L) {
+            showLock();
+        }
+        hiddenAt = 0L;
     }
 
     private void openExternal(Uri uri) {
@@ -268,6 +432,33 @@ public class MainActivity extends AppCompatActivity {
                 });
                 d.show();
             });
+        }
+
+        /** Estado del bloqueo: {"available":bool,"enabled":bool,"minutes":int} */
+        @JavascriptInterface
+        public String lockStatus() {
+            return "{\"available\":" + canLock()
+                    + ",\"enabled\":" + lockEnabled()
+                    + ",\"minutes\":" + lockMinutes() + "}";
+        }
+
+        /** Activar pide la huella primero; desactivar es inmediato. */
+        @JavascriptInterface
+        public void setLock(boolean on) {
+            if (!on) {
+                lockPrefs.edit().putBoolean("on", false).apply();
+                return;
+            }
+            runOnUiThread(() -> {
+                if (canLock()) prompt(true);
+                else web.evaluateJavascript("window.onLockSet && window.onLockSet(false)", null);
+            });
+        }
+
+        @JavascriptInterface
+        public void setLockMinutes(int minutes) {
+            int m = minutes == 1 || minutes == 5 || minutes == 10 || minutes == 30 ? minutes : 10;
+            lockPrefs.edit().putInt("min", m).apply();
         }
 
         /** Recordatorio: {on, h, m, days, title, text, done} */

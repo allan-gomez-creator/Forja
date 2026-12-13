@@ -449,6 +449,11 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
       <div class="row"><span><b id="acctT">Sin sesión</b><small id="acctSync">Tus datos están solo en este dispositivo</small></span><button id="acctBtn" class="ghost">Iniciar sesión</button></div>
       <button id="acctSyncBtn" class="ghost" hidden style="width:100%;margin-top:12px">Sincronizar ahora</button>
     </div>
+    <div id="lockBox" hidden>
+      <h3 class="gh">Seguridad</h3>
+      <div class="row"><span><b>Bloqueo con huella</b><small>Pide tu huella, rostro o PIN al abrir Forja y al volver después de un rato</small></span><button id="lockOn" class="sw" role="switch" aria-checked="false" aria-label="Bloqueo con huella"><i></i></button></div>
+      <div class="pld" id="lockMin" role="group" aria-label="Bloquear después de" style="padding:12px 0;border-bottom:1px solid var(--line)"><span>Bloquear tras</span><button type="button" data-lm="1">1 min</button><button type="button" data-lm="5">5 min</button><button type="button" data-lm="10">10 min</button><button type="button" data-lm="30">30 min</button></div>
+    </div>
     <h3 class="gh">Entrenamiento</h3>
     <div class="row"><span><b>Modo gimnasio</b><small>Botones − / + para kg y reps, y repetir la serie anterior con un toque</small></span><button id="gym" class="sw" role="switch" aria-checked="true" aria-label="Modo gimnasio"><i></i></button></div>
     <div class="row"><span><b>Meta semanal</b><small>Días que cuentan para la racha</small></span><div class="step"><button id="gm" aria-label="Bajar meta">−</button><b id="gv" class="d">4</b><button id="gp" aria-label="Subir meta">+</button></div></div>
@@ -509,6 +514,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 #authF input{height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);padding:0 14px;width:100%}
 #authF input:focus{outline:2px solid var(--ink);outline-offset:0}
 .pw{position:relative}.pw input{padding-right:56px!important}.pw button{position:absolute;right:5px;top:5px;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mute)}
+.pwr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;color:var(--mute);margin:2px 0 0}.pwr li{display:flex;align-items:center;gap:6px}.pwr li::before{content:'';width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line);flex:none;transition:background-color .2s,border-color .2s}.pwr li.ok{color:var(--ink)}.pwr li.ok::before{background:var(--acc);border-color:var(--acc)}
 .aerr{min-height:20px;color:var(--acc);font-size:14px;font-weight:600}
 .cta.busy{opacity:.65;pointer-events:none}
 #aMode{justify-self:center}
@@ -523,6 +529,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
       <input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
       <label for="aPass">Contraseña</label>
       <div class="pw"><input id="aPass" type="password" autocomplete="current-password"><button type="button" id="aEye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" class="ic"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <ul id="pwRules" class="pwr" hidden aria-live="polite"></ul>
       <p id="aErr" class="aerr" role="alert"></p>
       <button class="cta" type="submit" id="aGo"><span id="aGoL">Entrar</span></button>
     </form>
@@ -1152,7 +1159,7 @@ if(HASREM){
 }
 
 /* ---------- panel de ajustes ---------- */
-function openSet(btn){if(btn){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin')}renderCfg();renderAcct();renderRem();remNextTxt();const p=$('#set');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
+function openSet(btn){if(btn){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin')}renderCfg();renderAcct();renderLock();renderRem();remNextTxt();const p=$('#set');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
 function closeSet(){const p=$('#set');p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},550)}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gear]');if(g)openSet(g)});
 $('#setx').onclick=closeSet;
@@ -1245,17 +1252,21 @@ function renderAcct(){const box=$('#acct');if(!CLOUD_OK){box.hidden=true;return}
  $('#acctT').textContent=AUTH?AUTH.email||'Sesión iniciada':'Sin sesión';$('#acctBtn').textContent=AUTH?'Cerrar sesión':'Iniciar sesión';$('#acctSyncBtn').hidden=!AUTH;setSyncTxt(SYNCMSG);
  $('#sync').textContent=AUTH?'Guardado en este dispositivo y en tu cuenta de Forja':'Guardado en este dispositivo'}
 let AMODE='in';
-function setMode(m){AMODE=m;$('#aGoL').textContent=m==='in'?'Entrar':'Crear cuenta';$('#aMode').textContent=m==='in'?'¿No tienes cuenta? Crea una':'¿Ya tienes cuenta? Inicia sesión';$('#aPass').setAttribute('autocomplete',m==='in'?'current-password':'new-password');$('#aErr').textContent=''}
+function setMode(m){AMODE=m;$('#pwRules').hidden=m!=='up';pwCheck();$('#aGoL').textContent=m==='in'?'Entrar':'Crear cuenta';$('#aMode').textContent=m==='in'?'¿No tienes cuenta? Crea una':'¿Ya tienes cuenta? Inicia sesión';$('#aPass').setAttribute('autocomplete',m==='in'?'current-password':'new-password');$('#aErr').textContent=''}
 function openAuth(){if(!CLOUD_OK)return;$('#authLogo').innerHTML=$('.brand .logo').innerHTML;setMode('in');$('#auth').hidden=false;setTimeout(()=>$('#aEmail').focus(),350)}
 function closeAuth(){$('#auth').hidden=true}
 $('#aMode').onclick=()=>setMode(AMODE==='in'?'up':'in');
 $('#aEye').onclick=()=>{const p=$('#aPass'),v=p.type==='password';p.type=v?'text':'password';$('#aEye').setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')};
 $('#aSkip').onclick=()=>{try{localStorage.setItem(SKK,'1')}catch(e){}closeAuth();toast('Puedes iniciar sesión cuando quieras en Ajustes')};
-const AERR=[[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/password should be|weak_password/i,'La contraseña debe tener al menos 6 caracteres'],[/rate limit|too many|over_email_send_rate_limit/i,'Demasiados intentos: espera un momento'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
+const AERR=[[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/password should be|weak_password|should contain/i,'La contraseña no cumple las reglas de seguridad'],[/rate limit|too many|over_email_send_rate_limit/i,'Demasiados intentos: espera un momento'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
+const PWR=[[/^.{8,}$/,'8 caracteres o más'],[/[a-z]/,'Una minúscula'],[/[A-Z]/,'Una mayúscula'],[/[0-9]/,'Un número'],[/[!@#$%^&*()_+\-=\[\]{};'\\:"|<>?,.\/`~]/,'Un símbolo: ! @ # $ % & * ?']];
+function pwCheck(){const v=$('#aPass').value;$('#pwRules').innerHTML=PWR.map(([r,t])=>`<li class="${r.test(v)?'ok':''}">${t}</li>`).join('');return PWR.every(([r])=>r.test(v))}
+$('#aPass').addEventListener('input',()=>{if(AMODE==='up')pwCheck()});
 const aerr=m=>{for(const [r,t] of AERR)if(r.test(m))return t;return m};
 $('#authF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim(),pw=$('#aPass').value,go=$('#aGo');
  if(!/^\S+@\S+\.\S+$/.test(em)){$('#aErr').textContent='Escribe un correo válido';return}
- if(pw.length<6){$('#aErr').textContent='La contraseña debe tener al menos 6 caracteres';return}
+ if(AMODE==='up'&&!pwCheck()){$('#aErr').textContent='La contraseña no cumple todas las reglas';return}
+ if(!pw){$('#aErr').textContent='Escribe tu contraseña';return}
  go.classList.add('busy');$('#aErr').textContent='';
  try{let j;
   if(AMODE==='up'){j=await sbAuth('signup',{email:em,password:pw});if(!j||!j.access_token){setMode('in');$('#aErr').textContent='Cuenta creada. Confirma tu correo (revisa también el spam) y luego inicia sesión.';return}}
@@ -1268,6 +1279,16 @@ $('#acctBtn').onclick=async()=>{if(!AUTH){openAuth();return}const t=AUTH.at;AUTH
 $('#acctSyncBtn').onclick=()=>{cloudSync(true)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AUTH&&Date.now()-LASTSYNC>20000)cloudSync()});
 window.addEventListener('online',()=>{if(AUTH)cloudSync()});
+
+/* ---------- bloqueo con huella (solo Android) ---------- */
+const HASLOCK=!!(AND&&AND.lockStatus);
+const lockSt=()=>{try{return JSON.parse(AND.lockStatus())||{}}catch(e){return{}}};
+function renderLock(){if(!HASLOCK)return;const st=lockSt();$('#lockBox').hidden=false;$('#lockOn').setAttribute('aria-checked',st.enabled?'true':'false');$$('#lockMin [data-lm]').forEach(b=>b.classList.toggle('on',+b.dataset.lm===(st.minutes||10)))}
+window.onLockSet=ok=>{renderLock();toast(ok?'Bloqueo activado':'No se activó el bloqueo')};
+if(HASLOCK){
+ $('#lockOn').onclick=()=>{const st=lockSt();if(st.enabled){AND.setLock(false);renderLock();toast('Bloqueo desactivado');return}if(!st.available){toast('Primero configura una huella o un PIN en el celular');return}AND.setLock(true)};
+ $('#lockMin').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(!b)return;AND.setLockMinutes(+b.dataset.lm);renderLock();buzz(10)});
+}
 
 /* ---------- arranque ---------- */
 window.claude?.hot?.snapshot?.(()=>({draft}));

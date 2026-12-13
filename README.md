@@ -34,11 +34,12 @@
 | **Resumen semanal** | Días cumplidos, sesiones, series, kg y minutos comparados con la semana anterior, récords de la semana |
 | **Logros** | 20 logros por constancia, récords, volumen y calistenia, con animación al desbloquearlos |
 | **Música** | Playlists de Spotify por día que se abren con un toque |
-| **Cuenta** | Inicio de sesión con correo y sincronización en la nube (Supabase) para usarla en varios dispositivos |
+| **Cuenta** | Inicio de sesión con correo, contraseña con mayúsculas, minúsculas, números y símbolos, y sincronización en la nube (Supabase) para usarla en varios dispositivos |
 | **Datos** | Guardado local, respaldo en archivo `.json` para pasar datos entre la web y Android |
 
 ### Solo en Android
 
+- Bloqueo con huella, rostro o PIN al abrir la app y después de 1, 5, 10 o 30 minutos fuera de ella
 - Recordatorios con alarma exacta los días y la hora que elijas; no suenan si ese día ya entrenaste
 - La pantalla se mantiene encendida durante la sesión
 - Vibración y voz en español nativas
@@ -78,6 +79,10 @@ web/index.html  ──►  android/app/src/main/assets/index.html
         └── VideoDialog (videos de técnica)
 ```
 
+## Seguridad
+
+Revisión de 20 puntos (claves, RLS, validación, cabeceras, HTTPS, dependencias…) en [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md).
+
 ## Estructura
 
 ```
@@ -95,6 +100,7 @@ forja/
 │   │   │   └── VideoDialog.java
 │   │   └── res/              # Ícono, colores y textos
 │   └── COMO-COMPILAR.md
+├── netlify.toml              # Publicación web y cabeceras de seguridad
 ├── supabase/
 │   └── esquema.sql           # Tabla y reglas de seguridad
 └── docs/                     # Logo y capturas
