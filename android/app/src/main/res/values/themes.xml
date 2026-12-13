@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.Entreno" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/acc</item>
+        <item name="colorAccent">@color/acc</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

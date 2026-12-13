@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Logo de Forja: F inclinada con líneas de velocidad -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M50.17,34.05L59.29,34.05L50.81,73.95L41.69,73.95ZM50.17,34.05L77.53,34.05L75.65,42.88L48.29,42.88ZM46.77,50.01L67.86,50.01L66.05,58.56L44.96,58.56ZM31.56,35.76L44.67,35.76L43.58,40.89L30.47,40.89ZM32.73,51.72L41.28,51.72L40.19,56.85L31.64,56.85ZM33.33,67.68L37.89,67.68L36.80,72.81L32.24,72.81Z" />
+</vector>

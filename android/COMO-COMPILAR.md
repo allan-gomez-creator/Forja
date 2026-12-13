@@ -1,0 +1,45 @@
+# Forja (Android)
+
+Esta app Android trae la misma página que la versión web, metida en un WebView.
+Todo se guarda **en el teléfono** (localStorage del WebView), así que funciona sin cuenta.
+Con internet carga la fuente Archivo; sin internet usa la fuente del sistema.
+
+## Generar el APK (Android Studio)
+
+1. Descomprime el .zip y abre la carpeta `Forja-Android` con **File > Open**.
+2. Espera a que termine el **Gradle Sync** (la primera vez descarga Gradle 8.9 y el plugin de Android; tarda unos minutos).
+   - ⚠ Si Android Studio te pide actualizar el *Android Gradle Plugin*, acepta el **Upgrade Assistant**.
+   - ⚠ Si dice que falta el SDK 35, instálalo desde **Tools > SDK Manager > Android 15 (API 35)**.
+3. Menú **Build > Build App Bundle(s) / APK(s) > Build APK(s)**.
+4. Cuando termine, toca **locate** en el aviso. El archivo es:
+   `app/build/outputs/apk/debug/app-debug.apk`
+
+## Instalarlo en tu celular
+
+- **Con cable:** activa *Opciones de desarrollador > Depuración USB*, conecta el celular y dale **Run ▶** en Android Studio.
+- **Sin cable:** pásate `app-debug.apk` (Drive, WhatsApp, USB), ábrelo en el celular y permite *Instalar apps desconocidas* para esa app.
+
+## Qué hace distinto a la versión web
+
+| Función | Cómo funciona en el APK |
+|---|---|
+| Datos | Se guardan en el teléfono (no en tu cuenta de Claude) |
+| Spotify | Los enlaces abren la app de Spotify; la música sigue sonando mientras vuelves a entrenar |
+| Pantalla | Se queda encendida mientras hay una sesión abierta |
+| Vibración y voz | Usa el vibrador y la voz en español del teléfono |
+| Botón atrás | Cierra el temporizador o pausa la sesión antes de salir |
+| Respaldo | "Compartir respaldo" lo manda a Drive, WhatsApp o donde quieras |
+| Recordatorios | En Plan → Ajustes: hora y días; avisa qué día toca y no suena si ese día ya entrenaste |
+
+⚠ El identificador interno sigue siendo `com.entreno.app`: así el APK nuevo se instala encima del anterior y no pierdes tus datos.
+
+## Pasar tus datos de la web al APK
+
+1. En la versión web: **Plan > Respaldo > Descargar respaldo** (o Copiar respaldo).
+2. En el APK: **Plan > Respaldo > Importar archivo** (o pega el texto en "Pegar un respaldo como texto").
+
+## Actualizar la app cuando cambie la página
+
+Reemplaza `app/src/main/assets/index.html` por la versión nueva, sube `versionCode` en
+`app/build.gradle` (por ejemplo de 1 a 2) y vuelve a generar el APK. Al instalarlo encima
+no se borran tus datos.

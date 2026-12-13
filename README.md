@@ -1,0 +1,105 @@
+<p align="center">
+  <img src="docs/logo.png" width="96" alt="Logo de Forja">
+</p>
+
+<h1 align="center">Forja</h1>
+
+<p align="center">
+  App personal de entrenamiento para gimnasio y calistenia, pensada para ser constante.<br>
+  Rutinas, temporizador de descanso, progreso por ejercicio, resumen semanal y logros.<br>
+  <b>Web</b> (un solo archivo HTML) y <b>Android</b> (Java + WebView).
+</p>
+
+<p align="center">
+  <img src="docs/capturas/hoy.png" width="200" alt="Pantalla Hoy">
+  <img src="docs/capturas/sesion.png" width="200" alt="Sesión con temporizador de descanso">
+  <img src="docs/capturas/progreso.png" width="200" alt="Gráfica de progreso por ejercicio">
+  <img src="docs/capturas/resumen.png" width="200" alt="Resumen semanal">
+</p>
+
+<p align="center"><sub>Las capturas usan datos de ejemplo.</sub></p>
+
+---
+
+## Qué hace
+
+| Área | Funciones |
+|---|---|
+| **Hoy** | Te dice qué día de la rutina toca, cómo vas en la semana y abre la música del día |
+| **Sesión** | Calentamiento guiado, series con kg y repeticiones, variantes por ejercicio, video de técnica, temporizador de descanso con aviso a los 10 s, cuenta 3-2-1 y voz |
+| **Sobrecarga progresiva** | Si completas el tope del rango en todas las series, sugiere cuánto peso subir y lo deja precargado |
+| **Plan** | 4 días (empuje, jalón, pierna, estética + calistenia) con editor de rutinas: nombre, series, objetivo, descanso, tipo y orden |
+| **Constancia** | Racha en semanas, mapa de días entrenados, gráfica por ejercicio o medida, medidas corporales, fotos de progreso (solo en el dispositivo), progresiones de calistenia e historial |
+| **Resumen semanal** | Días cumplidos, sesiones, series, kg y minutos comparados con la semana anterior, récords de la semana |
+| **Logros** | 20 logros por constancia, récords, volumen y calistenia, con animación al desbloquearlos |
+| **Música** | Playlists de Spotify por día que se abren con un toque |
+| **Datos** | Guardado local, respaldo en archivo `.json` para pasar datos entre la web y Android |
+
+### Solo en Android
+
+- Recordatorios con alarma exacta los días y la hora que elijas; no suenan si ese día ya entrenaste
+- La pantalla se mantiene encendida durante la sesión
+- Vibración y voz en español nativas
+- Botón atrás que pausa la sesión en vez de cerrar la app
+
+<p align="center">
+  <img src="docs/capturas/constancia.png" width="200" alt="Constancia">
+  <img src="docs/capturas/logros.png" width="200" alt="Logros">
+  <img src="docs/capturas/hoy-oscuro.png" width="200" alt="Modo oscuro">
+</p>
+
+## Tecnologías
+
+**Web** · HTML, CSS y JavaScript sin librerías ni frameworks
+- Gráficas en SVG dibujadas a mano, con tooltip y navegación con teclado
+- Web Audio API para los sonidos del temporizador y Speech Synthesis para la voz
+- `localStorage` para los datos e `IndexedDB` para las fotos
+- Modo claro y oscuro, y animaciones que respetan `prefers-reduced-motion`
+
+**Android** · Java, minSdk 26, targetSdk 35
+- `WebView` + `WebViewAssetLoader` para servir la app desde `assets/`
+- Puente `@JavascriptInterface` entre la página y el sistema (vibración, voz, pantalla encendida, compartir, recordatorios)
+- `AlarmManager` con alarmas exactas, `BroadcastReceiver` para reprogramar al reiniciar y notificaciones con canal propio
+- `TextToSpeech` en español y selector de archivos para importar respaldos
+
+```
+web/index.html  ──►  android/app/src/main/assets/index.html
+                         │
+          window.Android │  @JavascriptInterface
+                         ▼
+   MainActivity ── Reminders ── ReminderReceiver / BootReceiver
+```
+
+## Estructura
+
+```
+forja/
+├── web/
+│   └── index.html            # La app completa (abre este archivo en el navegador)
+├── android/                  # Proyecto de Android Studio
+│   ├── app/src/main/
+│   │   ├── assets/index.html # Copia de la app web
+│   │   ├── java/com/entreno/app/
+│   │   │   ├── MainActivity.java
+│   │   │   ├── Reminders.java
+│   │   │   ├── ReminderReceiver.java
+│   │   │   └── BootReceiver.java
+│   │   └── res/              # Ícono, colores y textos
+│   └── COMO-COMPILAR.md
+└── docs/                     # Logo y capturas
+```
+
+## Cómo usarla
+
+**Web:** abre `web/index.html` en el navegador.
+
+**Android:**
+1. Abre la carpeta `android/` en Android Studio y espera el Gradle Sync.
+2. Ve a **Build → Build App Bundle(s) / APK(s) → Build APK(s)**, o conecta el celular y dale **Run ▶**.
+3. Si cambias la app web, copia `web/index.html` a `android/app/src/main/assets/index.html`.
+
+Más detalle en [`android/COMO-COMPILAR.md`](android/COMO-COMPILAR.md).
+
+## Autor
+
+**Allan Samuel Gómez Pérez** · Bogotá, Colombia · [@allan-gomez-creator](https://github.com/allan-gomez-creator)
