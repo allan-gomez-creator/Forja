@@ -444,6 +444,11 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 <div id="set" class="pane" hidden role="dialog" aria-label="Ajustes">
   <header class="rh"><button id="setx" aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Ajustes</p></div><span></span></header>
   <div class="pnb">
+    <div id="acct" hidden>
+      <h3 class="gh">Cuenta</h3>
+      <div class="row"><span><b id="acctT">Sin sesión</b><small id="acctSync">Tus datos están solo en este dispositivo</small></span><button id="acctBtn" class="ghost">Iniciar sesión</button></div>
+      <button id="acctSyncBtn" class="ghost" hidden style="width:100%;margin-top:12px">Sincronizar ahora</button>
+    </div>
     <h3 class="gh">Entrenamiento</h3>
     <div class="row"><span><b>Modo gimnasio</b><small>Botones − / + para kg y reps, y repetir la serie anterior con un toque</small></span><button id="gym" class="sw" role="switch" aria-checked="true" aria-label="Modo gimnasio"><i></i></button></div>
     <div class="row"><span><b>Meta semanal</b><small>Días que cuentan para la racha</small></span><div class="step"><button id="gm" aria-label="Bajar meta">−</button><b id="gv" class="d">4</b><button id="gp" aria-label="Subir meta">+</button></div></div>
@@ -493,6 +498,38 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
   <div class="pnb" id="s7b"></div>
 </div>
 <div id="achov" class="achov" hidden role="dialog" aria-label="Logro desbloqueado"><div class="achc"><div class="achr" aria-hidden="true"></div><div id="achb" class="achbb"></div><p class="kick">Logro desbloqueado</p><h2 class="d" id="acht"></h2><p id="achd"></p><p id="achm" class="mute sm"></p><button id="achx" class="cta"><span>Seguir</span></button></div></div>
+
+<style>
+.authp{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;animation:fadein .35s}
+.authb{width:min(400px,100%);display:grid;gap:10px;animation:vin .6s var(--out)}
+.authb .logo{width:76px;height:76px;border-radius:22px}.authb .logo svg{width:56px;height:56px}
+.authb h1{font-size:60px;margin-top:8px}
+#authF{display:grid;gap:8px;margin-top:12px}
+#authF label{font-weight:600;font-size:15px}
+#authF input{height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);padding:0 14px;width:100%}
+#authF input:focus{outline:2px solid var(--ink);outline-offset:0}
+.pw{position:relative}.pw input{padding-right:56px!important}.pw button{position:absolute;right:5px;top:5px;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mute)}
+.aerr{min-height:20px;color:var(--acc);font-size:14px;font-weight:600}
+.cta.busy{opacity:.65;pointer-events:none}
+#aMode{justify-self:center}
+</style>
+<div id="auth" class="authp" hidden role="dialog" aria-label="Iniciar sesión en Forja">
+  <div class="authb">
+    <span class="logo" id="authLogo" aria-hidden="true"></span>
+    <h1 class="d">Forja</h1>
+    <p class="mute" id="authSub">Inicia sesión para guardar tus entrenos en la nube y verlos en cualquier dispositivo.</p>
+    <form id="authF" novalidate>
+      <label for="aEmail">Correo</label>
+      <input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
+      <label for="aPass">Contraseña</label>
+      <div class="pw"><input id="aPass" type="password" autocomplete="current-password"><button type="button" id="aEye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" class="ic"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <p id="aErr" class="aerr" role="alert"></p>
+      <button class="cta" type="submit" id="aGo"><span id="aGoL">Entrar</span></button>
+    </form>
+    <button class="lnk" id="aMode" type="button">¿No tienes cuenta? Crea una</button>
+    <button class="ghost" id="aSkip" type="button">Seguir sin cuenta</button>
+  </div>
+</div>
 
 <div id="sheet" class="sheet" role="dialog" aria-label="Temporizador">
   <div class="ring"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52"/></svg><div class="rt"><b id="sv" class="d">1:30</b></div></div>
@@ -575,7 +612,7 @@ function cleanEx(k){if(!k||typeof k!=='object')return null;const n=String(k.n||'
 function applyPlan(){for(const d of [1,2,3,4]){const P=Array.isArray(S.plan[d])?S.plan[d].map(cleanEx).filter(Boolean):null;DAYS[d].ex=(P&&P.length?P:BASE[d].ex).map(e=>({...e,o:[...e.o]}))}}
 applyPlan();
 if(draft&&(!DAYS[draft.day]||!Array.isArray(draft.ex)||draft.ex.length!==DAYS[draft.day].ex.length))draft=null;
-const saveLocal=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}try{markDirty()}catch(e){}};
 const saveDraft=()=>{try{draft?localStorage.setItem(K+'.d',JSON.stringify(draft)):localStorage.removeItem(K+'.d')}catch(e){}};
 const save=cfg=>{if(cfg){S.u=Date.now();queueCfg()}saveLocal()};
 
@@ -754,7 +791,7 @@ function renderSkills(){
 }
 $('#skills').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;const id=b.closest('.sk').dataset.s;S.skills[id]={...(S.skills[id]||{b:''}),l:+b.dataset.l};save(true);buzz(12);renderSkills();checkAch()});
 $('#skills').addEventListener('change',e=>{const id=e.target.dataset.skb;if(!id)return;S.skills[id]={...(S.skills[id]||{l:0}),b:e.target.value.trim().slice(0,30)};save(true)});
-$('#hist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;const i=S.sessions.findIndex(s=>s.id===id);if(i<0)return;const [s]=S.sessions.splice(i,1);saveLocal();delRemote(id);renderAll(false);toast('Sesión borrada',()=>{const r={...s,synced:0};S.sessions.push(r);saveLocal();pushS(r);renderAll(false)})});
+$('#hist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;const i=S.sessions.findIndex(s=>s.id===id);if(i<0)return;const [s]=S.sessions.splice(i,1);S.del=[...(S.del||[]),id].slice(-500);saveLocal();delRemote(id);renderAll(false);toast('Sesión borrada',()=>{const r={...s,synced:0,u:Date.now()};S.del=(S.del||[]).filter(x=>x!==id);S.sessions.push(r);saveLocal();pushS(r);renderAll(false)})});
 
 /* ---------- pestañas ---------- */
 const TABS=['hoy','plan','mus','prog'];
@@ -965,6 +1002,7 @@ $('#rmus').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!$(
 
 /* ---------- botón atrás en Android ---------- */
 window.onAndroidBack=()=>{
+ if(!$('#auth').hidden){$('#aSkip').click();return true}
  if(!$('#achov').hidden){closeAch();return true}
  if(!$('#sum7').hidden){closeWeek();return true}
  if(!$('#set').hidden){closeSet();return true}
@@ -1114,7 +1152,7 @@ if(HASREM){
 }
 
 /* ---------- panel de ajustes ---------- */
-function openSet(btn){if(btn){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin')}renderCfg();renderRem();remNextTxt();const p=$('#set');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
+function openSet(btn){if(btn){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin')}renderCfg();renderAcct();renderRem();remNextTxt();const p=$('#set');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
 function closeSet(){const p=$('#set');p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},550)}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gear]');if(g)openSet(g)});
 $('#setx').onclick=closeSet;
@@ -1168,9 +1206,73 @@ function checkAch(){const seen=new Set(S.achSeen||[]),nw=achNow().filter(id=>!se
 function closeAch(){$('#achov').hidden=true}
 $('#achx').onclick=closeAch;$('#achov').addEventListener('click',e=>{if(e.target.id==='achov')closeAch()});
 
+/* ---------- cuenta y nube (Supabase) ---------- */
+const SB_URL='https://qwtayqwnzugomnobgyxw.supabase.co',SB_KEY='sb_publishable_S-82lmz1XnrucMXz3hVb9w_h_ir_GeS';
+const CLOUD_OK=!(window.claude&&window.claude.use)&&!/claude/i.test(location.hostname);
+const AK='forja.auth',SKK='forja.skipLogin';
+let AUTH=null,SYNCING=false,DIRTY=false,APPLY=false,syncT=null,LASTSYNC=0,SYNCMSG='';
+try{AUTH=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+if(!Array.isArray(S.del))S.del=[];
+const saveAuth=()=>{try{AUTH?localStorage.setItem(AK,JSON.stringify(AUTH)):localStorage.removeItem(AK)}catch(e){}};
+async function sbAuth(path,body,bearer){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(bearer)h.Authorization='Bearer '+bearer;const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});let j=null;try{j=await r.json()}catch(e){}if(!r.ok){throw new Error((j&&(j.msg||j.error_description||j.message||j.error_code||j.error))||('Error '+r.status))}return j}
+function setSession(j){if(!j||!j.access_token)return false;const u=j.user||{};AUTH={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:u.id||(AUTH&&AUTH.uid),email:u.email||(AUTH&&AUTH.email)};saveAuth();return !!AUTH.uid}
+async function token(){if(!AUTH)return null;if(Date.now()<AUTH.exp)return AUTH.at;
+ try{setSession(await sbAuth('token?grant_type=refresh_token',{refresh_token:AUTH.rt}));return AUTH.at}
+ catch(e){if(!/fetch|network/i.test(e.message)){AUTH=null;saveAuth();renderAcct();toast('Tu sesión venció: vuelve a iniciar sesión')}return null}}
+async function rest(method,qs,body){const t=await token();if(!t)throw new Error('sin sesión');const h={apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'};if(method==='POST')h.Prefer='resolution=merge-duplicates,return=minimal';
+ const r=await fetch(SB_URL+'/rest/v1/forja_data'+qs,{method,headers:h,body:body?JSON.stringify(body):undefined});if(!r.ok){let m='Error '+r.status;try{const j=await r.json();m=j.message||m}catch(e){}throw new Error(m)}return method==='GET'?r.json():null}
+const CFGK=['goal','skills','picks','pl','plan','meas','achSeen','gym','vid','sound','vol','voice','next','u'];
+const pack=()=>{const c={};for(const k of CFGK)c[k]=S[k];return{v:3,sessions:S.sessions.map(clean),del:S.del,cfg:c}};
+function unpack(d){if(!d||typeof d!=='object')return false;let ch=false;
+ const del=new Set([...(S.del||[]),...(Array.isArray(d.del)?d.del:[])]),loc={};for(const s of S.sessions)loc[s.id]=s;
+ for(const r of Array.isArray(d.sessions)?d.sessions:[]){if(!r||!r.id||!DAYS[r.day]||!Array.isArray(r.ex))continue;const l=loc[r.id];if(!l||(r.u||0)>(l.u||0)){loc[r.id]={...r};ch=true}}
+ const out=Object.values(loc).filter(x=>!del.has(x.id));if(out.length!==S.sessions.length)ch=true;S.sessions=out;S.del=[...del].slice(-500);
+ const c=d.cfg;if(c&&(c.u||0)>(S.u||0)){for(const k of CFGK)if(c[k]!==undefined)S[k]=c[k];applyPlan();ch=true}
+ return ch}
+function setSyncTxt(t){SYNCMSG=t||'';const el=$('#acctSync');if(!el)return;if(!AUTH){el.textContent='Tus datos están solo en este dispositivo';return}
+ el.textContent=SYNCMSG||(LASTSYNC?`Sincronizado a las ${new Date(LASTSYNC).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}`:'Listo para sincronizar')}
+async function cloudSync(force){
+ if(!CLOUD_OK||!AUTH||SYNCING)return;SYNCING=true;setSyncTxt('Sincronizando…');
+ try{const rows=await rest('GET',`?select=data,updated_at&user_id=eq.${encodeURIComponent(AUTH.uid)}`);
+  APPLY=true;const ch=rows&&rows[0]?unpack(rows[0].data):false;if(ch)saveLocal();APPLY=false;
+  if(ch){renderPlan();renderAll(false)}
+  if(force||DIRTY||!LASTSYNC||!rows||!rows[0]){DIRTY=false;await rest('POST','?on_conflict=user_id',{user_id:AUTH.uid,data:pack(),updated_at:new Date().toISOString()})}
+  LASTSYNC=Date.now();setSyncTxt()}
+ catch(e){APPLY=false;DIRTY=true;setSyncTxt(navigator.onLine===false?'Sin internet: se sincroniza cuando vuelva la conexión':'No se pudo sincronizar: '+e.message)}
+ finally{SYNCING=false;if(DIRTY&&AUTH&&!syncT)syncT=setTimeout(()=>{syncT=null;cloudSync()},15000)}}
+function markDirty(){if(!CLOUD_OK||!AUTH||APPLY)return;DIRTY=true;clearTimeout(syncT);syncT=setTimeout(()=>{syncT=null;cloudSync()},2000)}
+function renderAcct(){const box=$('#acct');if(!CLOUD_OK){box.hidden=true;return}box.hidden=false;
+ $('#acctT').textContent=AUTH?AUTH.email||'Sesión iniciada':'Sin sesión';$('#acctBtn').textContent=AUTH?'Cerrar sesión':'Iniciar sesión';$('#acctSyncBtn').hidden=!AUTH;setSyncTxt(SYNCMSG);
+ $('#sync').textContent=AUTH?'Guardado en este dispositivo y en tu cuenta de Forja':'Guardado en este dispositivo'}
+let AMODE='in';
+function setMode(m){AMODE=m;$('#aGoL').textContent=m==='in'?'Entrar':'Crear cuenta';$('#aMode').textContent=m==='in'?'¿No tienes cuenta? Crea una':'¿Ya tienes cuenta? Inicia sesión';$('#aPass').setAttribute('autocomplete',m==='in'?'current-password':'new-password');$('#aErr').textContent=''}
+function openAuth(){if(!CLOUD_OK)return;$('#authLogo').innerHTML=$('.brand .logo').innerHTML;setMode('in');$('#auth').hidden=false;setTimeout(()=>$('#aEmail').focus(),350)}
+function closeAuth(){$('#auth').hidden=true}
+$('#aMode').onclick=()=>setMode(AMODE==='in'?'up':'in');
+$('#aEye').onclick=()=>{const p=$('#aPass'),v=p.type==='password';p.type=v?'text':'password';$('#aEye').setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')};
+$('#aSkip').onclick=()=>{try{localStorage.setItem(SKK,'1')}catch(e){}closeAuth();toast('Puedes iniciar sesión cuando quieras en Ajustes')};
+const AERR=[[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/password should be|weak_password/i,'La contraseña debe tener al menos 6 caracteres'],[/rate limit|too many|over_email_send_rate_limit/i,'Demasiados intentos: espera un momento'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
+const aerr=m=>{for(const [r,t] of AERR)if(r.test(m))return t;return m};
+$('#authF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim(),pw=$('#aPass').value,go=$('#aGo');
+ if(!/^\S+@\S+\.\S+$/.test(em)){$('#aErr').textContent='Escribe un correo válido';return}
+ if(pw.length<6){$('#aErr').textContent='La contraseña debe tener al menos 6 caracteres';return}
+ go.classList.add('busy');$('#aErr').textContent='';
+ try{let j;
+  if(AMODE==='up'){j=await sbAuth('signup',{email:em,password:pw});if(!j||!j.access_token){setMode('in');$('#aErr').textContent='Cuenta creada. Confirma tu correo (revisa también el spam) y luego inicia sesión.';return}}
+  else j=await sbAuth('token?grant_type=password',{email:em,password:pw});
+  if(!setSession(j))throw new Error('No se pudo iniciar sesión');
+  closeAuth();$('#aPass').value='';renderAcct();toast('Sesión iniciada: sincronizando');LASTSYNC=0;await cloudSync(true);if(LASTSYNC)toast('Tus datos ya están en la nube')}
+ catch(err){$('#aErr').textContent=aerr(err.message||String(err))}
+ finally{go.classList.remove('busy')}});
+$('#acctBtn').onclick=async()=>{if(!AUTH){openAuth();return}const t=AUTH.at;AUTH=null;saveAuth();LASTSYNC=0;renderAcct();toast('Sesión cerrada. Tus datos siguen en este dispositivo.');try{await sbAuth('logout',{},t)}catch(e){}};
+$('#acctSyncBtn').onclick=()=>{cloudSync(true)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AUTH&&Date.now()-LASTSYNC>20000)cloudSync()});
+window.addEventListener('online',()=>{if(AUTH)cloudSync()});
+
 /* ---------- arranque ---------- */
 window.claude?.hot?.snapshot?.(()=>({draft}));
-function boot(data){if(!draft&&data&&data.draft&&DAYS[data.draft.day])draft=data.draft;renderPlan();renderHoy(true);renderProg(false);renderMus();renderPhotos();renderRem();syncRem()}
+function boot(data){if(!draft&&data&&data.draft&&DAYS[data.draft.day])draft=data.draft;renderPlan();renderHoy(true);renderProg(false);renderMus();renderPhotos();renderRem();syncRem();
+ if(CLOUD_OK){renderAcct();if(AUTH)setTimeout(()=>cloudSync(),400);else{let sk=null;try{sk=localStorage.getItem(SKK)}catch(e){}if(!sk)openAuth()}}}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

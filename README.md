@@ -34,6 +34,7 @@
 | **Resumen semanal** | Días cumplidos, sesiones, series, kg y minutos comparados con la semana anterior, récords de la semana |
 | **Logros** | 20 logros por constancia, récords, volumen y calistenia, con animación al desbloquearlos |
 | **Música** | Playlists de Spotify por día que se abren con un toque |
+| **Cuenta** | Inicio de sesión con correo y sincronización en la nube (Supabase) para usarla en varios dispositivos |
 | **Datos** | Guardado local, respaldo en archivo `.json` para pasar datos entre la web y Android |
 
 ### Solo en Android
@@ -57,6 +58,10 @@
 - Web Audio API para los sonidos del temporizador y Speech Synthesis para la voz
 - `localStorage` para los datos e `IndexedDB` para las fotos
 - Modo claro y oscuro, y animaciones que respetan `prefers-reduced-motion`
+
+**Nube** · Supabase (Auth + Postgres)
+- Tabla `forja_data` con una fila por usuario y Row Level Security: cada quien solo lee y escribe lo suyo ([`supabase/esquema.sql`](supabase/esquema.sql))
+- Llamadas REST con `fetch`, sin SDK; sincronización que trae, combina y sube los cambios, incluidas las sesiones borradas
 
 **Android** · Java, minSdk 26, targetSdk 35
 - `WebView` + `WebViewAssetLoader` para servir la app desde `assets/`
@@ -90,6 +95,8 @@ forja/
 │   │   │   └── VideoDialog.java
 │   │   └── res/              # Ícono, colores y textos
 │   └── COMO-COMPILAR.md
+├── supabase/
+│   └── esquema.sql           # Tabla y reglas de seguridad
 └── docs/                     # Logo y capturas
 ```
 
