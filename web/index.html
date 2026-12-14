@@ -459,18 +459,21 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 <div id="prof" class="pane pl" hidden role="dialog" aria-label="Tu perfil">
   <header class="rh"><button id="pfx" aria-label="Cerrar perfil"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Perfil</p></div><span></span></header>
   <div class="pnb">
-    <div class="pfh"><span class="pav" id="pav" aria-hidden="true">F</span><div style="flex:1;min-width:0"><label for="pfName" class="vh">Tu nombre</label><input id="pfName" class="pfn" maxlength="30" placeholder="Tu nombre" autocomplete="nickname"><p id="pfMail" class="mute sm"></p></div></div>
+    <div class="pfh"><span class="pav" id="pav" aria-hidden="true">F</span><div style="flex:1;min-width:0"><label for="pfName" class="vh">Tu apodo</label><input id="pfName" class="pfn" maxlength="20" placeholder="Tu apodo" autocomplete="nickname" enterkeyhint="done"><p id="pfMail" class="mute sm"></p></div></div>
     <div class="pfs" id="pfStats"></div>
     <div id="acct">
       <h3 class="gh">Cuenta</h3>
       <div class="row"><span><b>Sincronización</b><small id="acctSync">Listo para sincronizar</small></span><button id="acctSyncBtn" class="ghost">Sincronizar</button></div>
       <div class="row"><span><b>Contraseña</b><small>Cámbiala cuando quieras</small></span><button id="pwTgl" class="ghost">Cambiar</button></div>
       <div id="pwBox" class="pwbox" hidden>
-        <label for="pfPass"><b>Contraseña nueva</b></label>
+        <label for="pfCur"><b>Contraseña actual</b></label>
+        <div class="pw"><input id="pfCur" type="password" autocomplete="current-password"><button type="button" id="pfCurEye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" class="ic"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <label for="pfPass" style="margin-top:6px"><b>Contraseña nueva</b></label>
         <div class="pw"><input id="pfPass" type="password" autocomplete="new-password"><button type="button" id="pfEye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" class="ic"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <ul id="pfRules" class="pwr"></ul>
         <p id="pfErr" class="aerr" role="alert"></p>
         <button id="pfPassGo" class="cta"><span>Guardar contraseña</span></button>
+        <p class="mute sm">Al cambiarla se cierra la sesión en tus otros dispositivos.</p>
       </div>
       <button id="acctOut" class="ghost out" style="width:100%;margin-top:14px">Cerrar sesión</button>
       <p id="acctClaude" class="mute sm" hidden>En esta versión tus datos se guardan con tu cuenta de Claude.</p>
@@ -486,9 +489,27 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
     <div class="bkr"><button id="dl" class="ghost" hidden>Descargar respaldo</button><button id="cp" class="ghost">Copiar respaldo</button><label class="ghost fileb" for="impf">Importar archivo</label><input id="impf" type="file" accept=".json,application/json,text/plain" hidden></div>
     <details class="bk"><summary>Pegar un respaldo como texto</summary><div><label for="imp" class="mute sm">Pega aquí el texto del respaldo</label><textarea id="imp"></textarea><button id="ri" class="ghost">Restaurar</button></div></details>
     <h3 class="gh">Acerca de Forja</h3>
-    <p class="mute sm">Versión 1.2 · Hecha por Allan Gómez · Bogotá</p>
+    <p class="mute sm">Versión 1.3 · Hecha por Allan Gómez · Bogotá</p>
     <a class="ghost lnkb" href="https://github.com/allan-gomez-creator/Forja" target="_blank" rel="noopener">Ver el código en GitHub</a>
   </div>
+</div>
+
+<style>
+.nk{position:fixed;inset:0;z-index:55;background:color-mix(in srgb,#000 55%,transparent);display:grid;align-items:end;justify-items:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));animation:fd .3s both}
+.nkc{width:100%;max-width:460px;background:var(--bg);border-radius:26px;padding:24px;display:grid;gap:10px;animation:vin .45s var(--out) both}
+.nkc input{height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft);padding:0 16px;width:100%;font-size:18px;font-weight:600}
+.nkc input:focus{outline:0;border-color:var(--acc)}
+@keyframes fd{from{opacity:0}}
+</style>
+<div id="nick" class="nk" hidden role="dialog" aria-labelledby="nkT">
+  <form class="nkc" id="nkF">
+    <p class="d" id="nkT" style="font-size:36px;line-height:.95">¿Cómo te llamamos?</p>
+    <p class="mute sm">Tu apodo sale en el saludo y en tu perfil. Lo puedes cambiar cuando quieras tocando el logo.</p>
+    <label for="nkIn" class="vh">Tu apodo</label><input id="nkIn" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="Ej: Allan">
+    <p id="nkErr" class="aerr" role="alert"></p>
+    <button class="cta" id="nkGo"><span>Listo</span></button>
+    <button class="lnk" id="nkLater" type="button" style="justify-self:center;min-height:40px">Ahora no</button>
+  </form>
 </div>
 
 <div id="set" class="pane" hidden role="dialog" aria-label="Ajustes">
@@ -1047,6 +1068,7 @@ $('#rmus').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!$(
 /* ---------- botón atrás en Android ---------- */
 window.onAndroidBack=()=>{
  if(!$('#auth').hidden)return false;
+ if(!$('#nick').hidden){$('#nick').hidden=true;return true}
  if(!$('#prof').hidden){closeProf();return true}
  if(!$('#achov').hidden){closeAch();return true}
  if(!$('#sum7').hidden){closeWeek();return true}
@@ -1305,15 +1327,15 @@ function closeAuth(){$('#auth').hidden=true}
 $('#aMode').onclick=()=>setMode(AMODE==='in'?'up':'in');
 $('#aForgot').onclick=()=>setMode('forgot');
 $('#aEye').onclick=()=>{const p=$('#aPass'),v=p.type==='password';p.type=v?'text':'password';$('#aEye').setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')};
-const AERR=[[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/signups? not allowed|signup_disabled/i,'Los registros nuevos están cerrados'],[/different from the old|same_password/i,'La contraseña nueva debe ser distinta a la anterior'],[/token has expired|otp_expired|invalid.*(token|otp)|otp.*invalid/i,'El código no es válido o ya venció: pide uno nuevo'],[/reauthentication/i,'Por seguridad, cierra sesión y vuelve a entrar antes de cambiarla'],[/password should be|weak_password|should contain/i,'La contraseña no cumple las reglas de seguridad'],[/rate limit|too many|over_email_send_rate_limit|for security purposes/i,'Demasiados intentos: espera un momento e intenta de nuevo'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
+const AERR=[[/current_password_invalid/,'La contraseña actual no es correcta'],[/current_password_required/,'Escribe tu contraseña actual'],[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/signups? not allowed|signup_disabled/i,'Los registros nuevos están cerrados'],[/different from the old|same_password/i,'La contraseña nueva debe ser distinta a la anterior'],[/token has expired|otp_expired|invalid.*(token|otp)|otp.*invalid/i,'El código no es válido o ya venció: pide uno nuevo'],[/reauthentication/i,'Por seguridad, cierra sesión y vuelve a entrar antes de cambiarla'],[/password should be|weak_password|should contain/i,'La contraseña no cumple las reglas de seguridad'],[/rate limit|too many|over_email_send_rate_limit|for security purposes/i,'Demasiados intentos: espera un momento e intenta de nuevo'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
 const PWR=[[/^.{8,}$/,'8 caracteres o más'],[/[a-z]/,'Una minúscula'],[/[A-Z]/,'Una mayúscula'],[/[0-9]/,'Un número'],[/[!@#$%^&*()_+\-=\[\]{};'\\:"|<>?,.\/`~]/,'Un símbolo: ! @ # $ % & * ?']];
 $('#aPass').addEventListener('input',()=>{if(MODES[AMODE].rules)pwCheck()});
 const aerr=m=>{for(const [r,t] of AERR)if(r.test(m))return t;return m};
-async function sbUser(body){const t=await token();if(!t)throw new Error('sin sesión');const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_code||j.error))||'Error '+r.status);return j}
+async function sbUser(body){const t=await token();if(!t)throw new Error('sin sesión');const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j?[j.error_code,j.msg||j.message||j.error].filter(Boolean).join(' '):'Error '+r.status);return j}
 function resetLocal(){const keep={sound:S.sound,vol:S.vol,voice:S.voice};Object.assign(S,{name:'',sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],achSeen:null,gym:true,vid:{},next:0,u:0,del:[]},keep);applyPlan();draft=null;saveDraft()}
 async function afterLogin(){if(S.owner&&S.owner!==AUTH.uid)resetLocal();S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false;
  closeAuth();$('#aPass').value='';$('#aCode').value='';renderAcct();renderHead();toast('Sesión iniciada: sincronizando');LASTSYNC=0;await cloudSync(true);
- if(!Array.isArray(S.achSeen)){S.achSeen=achNow();saveLocal()}renderAll(false);renderHead();if(LASTSYNC)toast('Tus datos están al día')}
+ if(!Array.isArray(S.achSeen)){S.achSeen=achNow();saveLocal()}renderAll(false);renderHead();if(LASTSYNC)toast('Tus datos están al día');setTimeout(askNick,700)}
 $('#aResend').onclick=async()=>{if(Date.now()<RESEND_AT){$('#aErr').textContent=`Espera ${Math.ceil((RESEND_AT-Date.now())/1000)} s para pedir otro código`;return}
  try{await sbAuth('recover',{email:RESET_EMAIL});RESEND_AT=Date.now()+60000;toast('Te enviamos otro código')}catch(e){$('#aErr').textContent=aerr(e.message)}};
 $('#authF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim(),pw=$('#aPass').value,go=$('#aGo'),c=MODES[AMODE];
@@ -1335,17 +1357,34 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#
 $('#acctOut').onclick=async()=>{if(!AUTH)return;const b=$('#acctOut');b.classList.add('busy');if(DIRTY){try{await cloudSync(true)}catch(e){}}const t=AUTH.at;AUTH=null;saveAuth();LASTSYNC=0;b.classList.remove('busy');
  closeProf();closeSet();if(!run.hidden)closeRun();renderAcct();openAuth();toast('Sesión cerrada');try{await sbAuth('logout',{},t)}catch(e){}};
 $('#acctSyncBtn').onclick=()=>{cloudSync(true)};
-$('#pwTgl').onclick=()=>{const b=$('#pwBox');b.hidden=!b.hidden;if(!b.hidden){$('#pfPass').value='';$('#pfErr').textContent='';pfCheck();setTimeout(()=>$('#pfPass').focus(),100)}};
+$('#pwTgl').onclick=()=>{const b=$('#pwBox');b.hidden=!b.hidden;if(!b.hidden){$('#pfCur').value=$('#pfPass').value='';$('#pfErr').textContent='';pfCheck();setTimeout(()=>$('#pfCur').focus(),100)}};
 function pfCheck(){const v=$('#pfPass').value;$('#pfRules').innerHTML=rulesHTML(v);return pwOk(v)}
 $('#pfPass').addEventListener('input',pfCheck);
 $('#pfEye').onclick=()=>{const p=$('#pfPass'),v=p.type==='password';p.type=v?'text':'password';$('#pfEye').setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')};
-$('#pfPassGo').onclick=async()=>{if(!pfCheck()){$('#pfErr').textContent='La contraseña no cumple todas las reglas';return}const b=$('#pfPassGo');b.classList.add('busy');$('#pfErr').textContent='';
- try{await sbUser({password:$('#pfPass').value});$('#pwBox').hidden=true;$('#pfPass').value='';toast('Contraseña actualizada');buzz(20)}catch(e){$('#pfErr').textContent=aerr(e.message||String(e))}finally{b.classList.remove('busy')}};
+$('#pfCurEye').onclick=()=>{const p=$('#pfCur'),v=p.type==='password';p.type=v?'text':'password';$('#pfCurEye').setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')};
+$('#pfPassGo').onclick=async()=>{const cur=$('#pfCur').value,nw=$('#pfPass').value,er=$('#pfErr');
+ if(!cur){er.textContent='Escribe tu contraseña actual';$('#pfCur').focus();return}
+ if(!pfCheck()){er.textContent='La contraseña nueva no cumple todas las reglas';return}
+ if(nw===cur){er.textContent='La contraseña nueva debe ser distinta a la actual';return}
+ const b=$('#pfPassGo');b.classList.add('busy');er.textContent='';
+ try{let j;
+  try{j=await sbAuth('token?grant_type=password',{email:AUTH.email,password:cur})}
+  catch(e){throw new Error(/invalid login credentials|invalid_credentials/i.test(e.message)?'current_password_invalid':e.message)}
+  if(!setSession(j))throw new Error('No se pudo verificar tu contraseña');
+  await sbUser({password:nw,current_password:cur});
+  $('#pwBox').hidden=true;$('#pfCur').value=$('#pfPass').value='';toast('Contraseña actualizada');buzz(20)}
+ catch(e){er.textContent=aerr(e.message||String(e))}finally{b.classList.remove('busy')}};
 
 /* ---------- perfil ---------- */
-function dispName(){if(S.name)return S.name;const em=AUTH&&AUTH.email;if(!em)return'';const w=em.split('@')[0].split(/[._\-+0-9]+/).filter(Boolean)[0]||'';return cap(w.toLowerCase())}
-function renderHead(){const n=dispName();$('#hi').textContent=n?`Hola, ${n}`:'Tu perfil';$('#hav').textContent=(n||'F').charAt(0).toUpperCase()}
-function renderProf(){const n=dispName();$('#pav').textContent=(n||'F').charAt(0).toUpperCase();if(document.activeElement!==$('#pfName'))$('#pfName').value=S.name||n;
+const cleanNick=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().replace(/\s+/g,' ').slice(0,20);
+const initial=n=>n?[...n][0].toUpperCase():'F';
+function dispName(){return S.name||''}
+function askNick(){if(S.name||!$('#auth').hidden||!$('#nick').hidden)return;$('#nkIn').value='';$('#nkErr').textContent='';$('#nick').hidden=false;setTimeout(()=>$('#nkIn').focus(),350)}
+$('#nkLater').onclick=()=>{$('#nick').hidden=true};
+$('#nkF').addEventListener('submit',e=>{e.preventDefault();const n=cleanNick($('#nkIn').value);if(n.length<2){$('#nkErr').textContent='Escribe al menos 2 letras';return}
+ S.name=n;save(true);$('#nick').hidden=true;renderHead();buzz(15);toast(`Listo, ${n}. ¡A entrenar!`)});
+function renderHead(){const n=dispName();$('#hi').textContent=n?`Hola, ${n}`:'Tu perfil';$('#hav').textContent=initial(n)}
+function renderProf(){const n=dispName();$('#pav').textContent=initial(n);if(document.activeElement!==$('#pfName'))$('#pfName').value=n;
  $('#pfMail').textContent=AUTH&&AUTH.email?AUTH.email:(CLOUD_OK?'':'Versión dentro de Claude');
  const st=streaks(),L=[...S.sessions].sort((a,b)=>a.date<b.date?-1:1),ach=new Set([...achNow(),...(S.achSeen||[])]).size,f=L[0]?pd(L[0].date):null;
  $('#pfStats').innerHTML=[[S.sessions.length.toLocaleString('es-CO'),S.sessions.length===1?'sesión':'sesiones'],[st.cur,st.cur===1?'semana seguida':'semanas seguidas'],[`${ach}/${ACH.length}`,'logros']].map(([v,l])=>`<div><b class="d">${esc(v)}</b><span>${l}</span></div>`).join('')+(f?`<p class="pfsince">Entrenando desde el ${f.getDate()} de ${MES[f.getMonth()]} de ${f.getFullYear()}</p>`:'');
@@ -1353,7 +1392,8 @@ function renderProf(){const n=dispName();$('#pav').textContent=(n||'F').charAt(0
 function openProf(){const b=$('#brand');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');renderProf();const p=$('#prof');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
 function closeProf(){const p=$('#prof');p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},550)}
 $('#brand').onclick=openProf;$('#pfx').onclick=closeProf;
-$('#pfName').addEventListener('change',e=>{S.name=e.target.value.trim().replace(/\s+/g,' ').slice(0,30);save(true);renderHead();renderProf()});
+$('#pfName').addEventListener('change',e=>{const n=cleanNick(e.target.value);if(n.length<2){e.target.value=S.name||'';toast('El apodo necesita al menos 2 letras');return}S.name=n;save(true);renderHead();renderProf();toast('Apodo guardado')});
+$('#pfName').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AUTH&&Date.now()-LASTSYNC>20000)cloudSync()});
 window.addEventListener('online',()=>{if(AUTH)cloudSync()});
 
@@ -1371,7 +1411,7 @@ if(HASLOCK){
 window.claude?.hot?.snapshot?.(()=>({draft}));
 function boot(data){if(!draft&&data&&data.draft&&DAYS[data.draft.day])draft=data.draft;renderPlan();renderHoy(true);renderProg(false);renderMus();renderPhotos();renderRem();syncRem();
  renderHead();
- if(CLOUD_OK){renderAcct();if(AUTH){if(!S.owner){S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false}setTimeout(()=>cloudSync(),400)}else openAuth()}}
+ if(CLOUD_OK){renderAcct();if(AUTH){if(!S.owner){S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false}setTimeout(async()=>{await cloudSync();askNick()},400)}else openAuth()}else setTimeout(askNick,900)}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
