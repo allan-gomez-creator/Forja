@@ -1,7 +1,8 @@
 # Forja (Android)
 
 Esta app Android trae la misma página que la versión web, metida en un WebView.
-Todo se guarda **en el teléfono** (localStorage del WebView), así que funciona sin cuenta.
+Pide iniciar sesión con tu cuenta de Forja. Los datos se guardan en el teléfono (localStorage del WebView)
+y se sincronizan con tu cuenta, así que sin internet sigue funcionando y se pone al día al reconectar.
 Con internet carga la fuente Archivo; sin internet usa la fuente del sistema.
 
 ## Generar el APK (Android Studio)

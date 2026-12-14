@@ -38,7 +38,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .tr{display:flex;align-items:center;gap:12px}
 .gear{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--soft);color:var(--ink);flex:none}
 .gear .ic{stroke-width:2;transition:transform .7s var(--ease)}@media(hover:hover){.gear:hover .ic{transform:rotate(70deg)}}.gear.spin .ic{animation:gspin .7s var(--out)}@keyframes gspin{to{transform:rotate(180deg)}}
-.brand{font-size:28px;display:flex;align-items:center;gap:10px}.logo{width:40px;height:40px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}.logo svg{width:30px;height:30px;fill:#fff;overflow:visible}.logo .ll{animation:speed .9s var(--out) .15s both}@keyframes speed{from{transform:translateX(-5px);opacity:0}}.mute{color:var(--mute)}.sm{font-size:14px}
+.brand{font-size:28px;display:flex;align-items:center;gap:12px;text-align:left;border-radius:16px;padding:2px 6px 2px 0}.brand .bt{display:grid;line-height:1}.brand .bt small{font-size:13px;color:var(--mute);font-weight:600;margin-top:4px;font-style:normal;font-stretch:100%;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lw{position:relative;display:block}.av{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2.5px var(--bg);transition:transform .35s var(--ease)}@media(hover:hover){.brand:hover .av{transform:scale(1.15)}}.brand.go .ll{animation:speed .6s var(--out)}.logo{transition:transform .3s var(--ease);width:40px;height:40px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}.logo svg{width:30px;height:30px;fill:#fff;overflow:visible}.logo .ll{animation:speed .9s var(--out) .15s both}@keyframes speed{from{transform:translateX(-5px);opacity:0}}.mute{color:var(--mute)}.sm{font-size:14px}
 .ttl{font-size:clamp(40px,10vw,52px)}
 .hcard{position:relative;overflow:hidden;isolation:isolate;background:var(--blk) repeating-linear-gradient(112deg,transparent 0 46px,#ffffff0a 46px 47px);color:#fff;border-radius:24px;padding:22px 22px 24px;min-height:min(44vh,330px);display:flex;align-items:flex-end}
 .big{position:absolute;right:-.04em;top:-.2em;font-size:clamp(230px,64vw,350px);color:var(--acc);z-index:-1;line-height:.85;user-select:none;pointer-events:none}
@@ -73,7 +73,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 </style>
 <main id="views">
 <section class="view on" id="v-hoy" aria-label="Hoy">
-  <header class="top wrap"><p class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="lf" d="M10.66,5.00L13.86,5.00L10.88,19.00L7.68,19.00ZM10.66,5.00L20.26,5.00L19.60,8.10L10.00,8.10ZM9.46,10.60L16.86,10.60L16.23,13.60L8.83,13.60Z"/><path class="ll" d="M4.13,5.60L8.73,5.60L8.34,7.40L3.74,7.40ZM4.54,11.20L7.54,11.20L7.15,13.00L4.15,13.00ZM4.75,16.80L6.35,16.80L5.96,18.60L4.36,18.60Z"/></svg></span><span class="d">Forja</span></p><div class="tr"><p id="date" class="mute sm"></p><button class="gear" data-gear aria-label="Abrir ajustes"><svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
+  <header class="top wrap"><button class="brand" id="brand" aria-label="Abrir tu perfil"><span class="lw"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="lf" d="M10.66,5.00L13.86,5.00L10.88,19.00L7.68,19.00ZM10.66,5.00L20.26,5.00L19.60,8.10L10.00,8.10ZM9.46,10.60L16.86,10.60L16.23,13.60L8.83,13.60Z"/><path class="ll" d="M4.13,5.60L8.73,5.60L8.34,7.40L3.74,7.40ZM4.54,11.20L7.54,11.20L7.15,13.00L4.15,13.00ZM4.75,16.80L6.35,16.80L5.96,18.60L4.36,18.60Z"/></svg></span><span class="av" id="hav" aria-hidden="true">F</span></span><span class="bt"><span class="d">Forja</span><small id="hi">Tu perfil</small></span></button><div class="tr"><p id="date" class="mute sm"></p><button class="gear" data-gear aria-label="Abrir ajustes"><svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
   <div class="wrap">
     <div class="hcard" id="hcard">
       <span class="big d" id="hnum" aria-hidden="true">3</span>
@@ -441,19 +441,59 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .pane .row{animation:vin .45s var(--out) both}
 #remNext{padding-top:10px}
 </style>
-<div id="set" class="pane" hidden role="dialog" aria-label="Ajustes">
-  <header class="rh"><button id="setx" aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Ajustes</p></div><span></span></header>
+<style>
+.pane.pl{transform:translateX(-100%)}.pane.pl.on{transform:none}
+.pfh{display:flex;align-items:center;gap:16px;padding:10px 0 4px}
+.pav{width:78px;height:78px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-stretch:66%;font-weight:800;font-style:italic;font-size:42px;flex:none;animation:pop .6s var(--ease)}
+.pfn{width:100%;font-stretch:66%;font-weight:800;font-style:italic;font-size:32px;border:0;border-bottom:1.5px dashed var(--line);background:none;padding:2px 0;outline:0;color:var(--ink)}
+.pfn:focus{border-bottom-color:var(--acc)}
+.pfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.pfs div{padding:14px 8px;border-radius:16px;background:var(--soft);text-align:center;animation:vin .5s var(--out) both}.pfs div:nth-child(2){animation-delay:.06s}.pfs div:nth-child(3){animation-delay:.12s}
+.pfs b{display:block;font-size:34px}.pfs span{font-size:13px;color:var(--mute)}
+.pfsince{grid-column:1/-1;font-size:14px;color:var(--mute);text-align:center;margin-top:4px}
+.out{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.pwbox{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--soft);margin-top:10px;animation:vin .35s var(--out)}
+.pwbox input{height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;width:100%}
+.lnkb{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;color:var(--ink);text-decoration:none}
+</style>
+<div id="prof" class="pane pl" hidden role="dialog" aria-label="Tu perfil">
+  <header class="rh"><button id="pfx" aria-label="Cerrar perfil"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Perfil</p></div><span></span></header>
   <div class="pnb">
-    <div id="acct" hidden>
+    <div class="pfh"><span class="pav" id="pav" aria-hidden="true">F</span><div style="flex:1;min-width:0"><label for="pfName" class="vh">Tu nombre</label><input id="pfName" class="pfn" maxlength="30" placeholder="Tu nombre" autocomplete="nickname"><p id="pfMail" class="mute sm"></p></div></div>
+    <div class="pfs" id="pfStats"></div>
+    <div id="acct">
       <h3 class="gh">Cuenta</h3>
-      <div class="row"><span><b id="acctT">Sin sesión</b><small id="acctSync">Tus datos están solo en este dispositivo</small></span><button id="acctBtn" class="ghost">Iniciar sesión</button></div>
-      <button id="acctSyncBtn" class="ghost" hidden style="width:100%;margin-top:12px">Sincronizar ahora</button>
+      <div class="row"><span><b>Sincronización</b><small id="acctSync">Listo para sincronizar</small></span><button id="acctSyncBtn" class="ghost">Sincronizar</button></div>
+      <div class="row"><span><b>Contraseña</b><small>Cámbiala cuando quieras</small></span><button id="pwTgl" class="ghost">Cambiar</button></div>
+      <div id="pwBox" class="pwbox" hidden>
+        <label for="pfPass"><b>Contraseña nueva</b></label>
+        <div class="pw"><input id="pfPass" type="password" autocomplete="new-password"><button type="button" id="pfEye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" class="ic"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <ul id="pfRules" class="pwr"></ul>
+        <p id="pfErr" class="aerr" role="alert"></p>
+        <button id="pfPassGo" class="cta"><span>Guardar contraseña</span></button>
+      </div>
+      <button id="acctOut" class="ghost out" style="width:100%;margin-top:14px">Cerrar sesión</button>
+      <p id="acctClaude" class="mute sm" hidden>En esta versión tus datos se guardan con tu cuenta de Claude.</p>
     </div>
     <div id="lockBox" hidden>
       <h3 class="gh">Seguridad</h3>
       <div class="row"><span><b>Bloqueo con huella</b><small>Pide tu huella, rostro o PIN al abrir Forja y al volver después de un rato</small></span><button id="lockOn" class="sw" role="switch" aria-checked="false" aria-label="Bloqueo con huella"><i></i></button></div>
       <div class="pld" id="lockMin" role="group" aria-label="Bloquear después de" style="padding:12px 0;border-bottom:1px solid var(--line)"><span>Bloquear tras</span><button type="button" data-lm="1">1 min</button><button type="button" data-lm="5">5 min</button><button type="button" data-lm="10">10 min</button><button type="button" data-lm="30">30 min</button></div>
     </div>
+    <h3 class="gh">Tus datos</h3>
+    <p id="sync" class="mute sm">Guardado en este dispositivo</p>
+    <p class="mute sm" style="margin-top:6px">El respaldo es un archivo con tus sesiones, playlists, medidas y progresiones. Sirve para pasar tus datos entre la versión web y la app Android.</p>
+    <div class="bkr"><button id="dl" class="ghost" hidden>Descargar respaldo</button><button id="cp" class="ghost">Copiar respaldo</button><label class="ghost fileb" for="impf">Importar archivo</label><input id="impf" type="file" accept=".json,application/json,text/plain" hidden></div>
+    <details class="bk"><summary>Pegar un respaldo como texto</summary><div><label for="imp" class="mute sm">Pega aquí el texto del respaldo</label><textarea id="imp"></textarea><button id="ri" class="ghost">Restaurar</button></div></details>
+    <h3 class="gh">Acerca de Forja</h3>
+    <p class="mute sm">Versión 1.2 · Hecha por Allan Gómez · Bogotá</p>
+    <a class="ghost lnkb" href="https://github.com/allan-gomez-creator/Forja" target="_blank" rel="noopener">Ver el código en GitHub</a>
+  </div>
+</div>
+
+<div id="set" class="pane" hidden role="dialog" aria-label="Ajustes">
+  <header class="rh"><button id="setx" aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Ajustes</p></div><span></span></header>
+  <div class="pnb">
     <h3 class="gh">Entrenamiento</h3>
     <div class="row"><span><b>Modo gimnasio</b><small>Botones − / + para kg y reps, y repetir la serie anterior con un toque</small></span><button id="gym" class="sw" role="switch" aria-checked="true" aria-label="Modo gimnasio"><i></i></button></div>
     <div class="row"><span><b>Meta semanal</b><small>Días que cuentan para la racha</small></span><div class="step"><button id="gm" aria-label="Bajar meta">−</button><b id="gv" class="d">4</b><button id="gp" aria-label="Subir meta">+</button></div></div>
@@ -470,11 +510,6 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
       <p id="remNext" class="mute sm"></p>
       <button id="remTest" class="ghost" style="margin-top:12px;width:100%">Probar notificación ahora</button>
     </div>
-    <h3 class="gh">Tus datos</h3>
-    <p id="sync" class="mute sm">Guardado en este dispositivo</p>
-    <p class="mute sm" style="margin-top:6px">El respaldo es un archivo con tus sesiones, playlists, medidas y progresiones. Sirve para pasar tus datos entre la versión web y la app Android.</p>
-    <div class="bkr"><button id="dl" class="ghost" hidden>Descargar respaldo</button><button id="cp" class="ghost">Copiar respaldo</button><label class="ghost fileb" for="impf">Importar archivo</label><input id="impf" type="file" accept=".json,application/json,text/plain" hidden></div>
-    <details class="bk"><summary>Pegar un respaldo como texto</summary><div><label for="imp" class="mute sm">Pega aquí el texto del respaldo</label><textarea id="imp"></textarea><button id="ri" class="ghost">Restaurar</button></div></details>
   </div>
 </div>
 
@@ -527,14 +562,16 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
     <form id="authF" novalidate>
       <label for="aEmail">Correo</label>
       <input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
-      <label for="aPass">Contraseña</label>
-      <div class="pw"><input id="aPass" type="password" autocomplete="current-password"><button type="button" id="aEye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" class="ic"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <div id="aCodeW" hidden style="display:grid;gap:8px"><label for="aCode">Código del correo</label><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" spellcheck="false"></div>
+      <label for="aPass" id="aPassL">Contraseña</label>
+      <div class="pw" id="aPassW"><input id="aPass" type="password" autocomplete="current-password"><button type="button" id="aEye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" class="ic"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <button type="button" class="lnk" id="aForgot" style="justify-self:end;min-height:40px">¿Olvidaste tu contraseña?</button>
       <ul id="pwRules" class="pwr" hidden aria-live="polite"></ul>
       <p id="aErr" class="aerr" role="alert"></p>
       <button class="cta" type="submit" id="aGo"><span id="aGoL">Entrar</span></button>
     </form>
     <button class="lnk" id="aMode" type="button">¿No tienes cuenta? Crea una</button>
-    <button class="ghost" id="aSkip" type="button">Seguir sin cuenta</button>
+    <button class="lnk" id="aResend" type="button" hidden style="justify-self:center">Reenviar código</button>
   </div>
 </div>
 
@@ -610,7 +647,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- estado ---------- */
 const K='entreno.v1';
-const S={gym:true,vid:{},sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],sound:true,vol:80,voice:true,next:0,u:0};
+const S={name:'',gym:true,vid:{},sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],sound:true,vol:80,voice:true,next:0,u:0};
 let draft=null;
 try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&typeof j==='object')Object.assign(S,j)}catch(e){}
 try{draft=JSON.parse(localStorage.getItem(K+'.d')||'null')}catch(e){}
@@ -628,7 +665,7 @@ let DB=null,cfgT=null;const pend=new Set();
 const syncTxt=t=>{const el=$('#sync');if(el)el.textContent=t};
 const clean=o=>{const {synced,...r}=o;return JSON.parse(JSON.stringify(r))};
 async function put(id,obj){if(!DB)return false;try{await DB.db.doc(DB.base+'/'+id).set(clean(obj));return true}catch(e){return false}}
-function queueCfg(){if(!DB)return;clearTimeout(cfgT);cfgT=setTimeout(()=>put('cfg',{k:'cfg',id:'cfg',goal:S.goal,skills:S.skills,picks:S.picks,pl:S.pl,plan:S.plan,meas:S.meas,achSeen:S.achSeen,gym:S.gym,vid:S.vid,sound:S.sound,vol:S.vol,voice:S.voice,next:S.next,u:S.u}),700)}
+function queueCfg(){if(!DB)return;clearTimeout(cfgT);cfgT=setTimeout(()=>put('cfg',{k:'cfg',id:'cfg',goal:S.goal,skills:S.skills,picks:S.picks,name:S.name,pl:S.pl,plan:S.plan,meas:S.meas,achSeen:S.achSeen,gym:S.gym,vid:S.vid,sound:S.sound,vol:S.vol,voice:S.voice,next:S.next,u:S.u}),700)}
 async function pushS(s){if(pend.has(s.id))return;pend.add(s.id);if(await put(s.id,s)){s.synced=1;saveLocal()}pend.delete(s.id)}
 function delRemote(id){if(DB){try{DB.db.doc(DB.base+'/'+id).delete().catch(()=>{})}catch(e){}}}
 function merge(docs,fresh){
@@ -639,7 +676,7 @@ function merge(docs,fresh){
  for(const id in rem){const r=rem[id],l=loc[id];out.push(l&&(l.u||0)>(r.u||0)?l:{...r,synced:1})}
  for(const id in loc){if(rem[id])continue;const l=loc[id];if(!l.synced){out.push(l);if(fresh)pushS(l)}else if(!fresh)out.push(l)}
  S.sessions=out;
- if(cfg&&(cfg.u||0)>(S.u||0))Object.assign(S,{goal:cfg.goal??S.goal,skills:cfg.skills??S.skills,picks:cfg.picks??S.picks,pl:Array.isArray(cfg.pl)?cfg.pl:S.pl,plan:cfg.plan&&typeof cfg.plan==='object'&&!Array.isArray(cfg.plan)?cfg.plan:S.plan,meas:Array.isArray(cfg.meas)?cfg.meas:S.meas,achSeen:Array.isArray(cfg.achSeen)?cfg.achSeen:S.achSeen,gym:cfg.gym??S.gym,vid:cfg.vid&&typeof cfg.vid==='object'?cfg.vid:S.vid,sound:cfg.sound??S.sound,vol:cfg.vol??S.vol,voice:cfg.voice??S.voice,next:cfg.next??0,u:cfg.u}),applyPlan();
+ if(cfg&&(cfg.u||0)>(S.u||0))Object.assign(S,{goal:cfg.goal??S.goal,skills:cfg.skills??S.skills,picks:cfg.picks??S.picks,pl:Array.isArray(cfg.pl)?cfg.pl:S.pl,plan:cfg.plan&&typeof cfg.plan==='object'&&!Array.isArray(cfg.plan)?cfg.plan:S.plan,meas:Array.isArray(cfg.meas)?cfg.meas:S.meas,achSeen:Array.isArray(cfg.achSeen)?cfg.achSeen:S.achSeen,name:typeof cfg.name==='string'?cfg.name:S.name,gym:cfg.gym??S.gym,vid:cfg.vid&&typeof cfg.vid==='object'?cfg.vid:S.vid,sound:cfg.sound??S.sound,vol:cfg.vol??S.vol,voice:cfg.voice??S.voice,next:cfg.next??0,u:cfg.u}),applyPlan();
  else if(fresh&&S.u&&(!cfg||(cfg.u||0)<S.u))queueCfg();
  saveLocal();renderAll(false);
 }
@@ -804,7 +841,7 @@ $('#hist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)ret
 const TABS=['hoy','plan','mus','prog'];
 function tab(n){$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+n));$$('#tabs button').forEach(b=>{const on=b.dataset.t===n;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});$('.ind').style.transform=`translateX(${TABS.indexOf(n)*100}%)`;$('#views').scrollTop=0;if(n==='hoy')renderHoy(true);if(n==='prog'){renderProg(true);renderPhotos()}if(n==='mus')renderMus()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)tab(b.dataset.t)});
-function renderAll(anim){renderHoy(anim);renderMus();if($('#v-prog').classList.contains('on'))renderProg(anim);else $('#hist').innerHTML||renderProg(false);renderCfg()}
+function renderAll(anim){renderHoy(anim);try{renderHead()}catch(e){}renderMus();if($('#v-prog').classList.contains('on'))renderProg(anim);else $('#hist').innerHTML||renderProg(false);renderCfg()}
 
 /* ---------- sesión ---------- */
 const run=$('#run'),track=$('#track');let clockI=null;
@@ -1009,7 +1046,8 @@ $('#rmus').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!$(
 
 /* ---------- botón atrás en Android ---------- */
 window.onAndroidBack=()=>{
- if(!$('#auth').hidden){$('#aSkip').click();return true}
+ if(!$('#auth').hidden)return false;
+ if(!$('#prof').hidden){closeProf();return true}
  if(!$('#achov').hidden){closeAch();return true}
  if(!$('#sum7').hidden){closeWeek();return true}
  if(!$('#set').hidden){closeSet();return true}
@@ -1225,10 +1263,10 @@ async function sbAuth(path,body,bearer){const h={apikey:SB_KEY,'Content-Type':'a
 function setSession(j){if(!j||!j.access_token)return false;const u=j.user||{};AUTH={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:u.id||(AUTH&&AUTH.uid),email:u.email||(AUTH&&AUTH.email)};saveAuth();return !!AUTH.uid}
 async function token(){if(!AUTH)return null;if(Date.now()<AUTH.exp)return AUTH.at;
  try{setSession(await sbAuth('token?grant_type=refresh_token',{refresh_token:AUTH.rt}));return AUTH.at}
- catch(e){if(!/fetch|network/i.test(e.message)){AUTH=null;saveAuth();renderAcct();toast('Tu sesión venció: vuelve a iniciar sesión')}return null}}
+ catch(e){if(!/fetch|network/i.test(e.message)){AUTH=null;saveAuth();renderAcct();openAuth();toast('Tu sesión venció: vuelve a iniciar sesión')}return null}}
 async function rest(method,qs,body){const t=await token();if(!t)throw new Error('sin sesión');const h={apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'};if(method==='POST')h.Prefer='resolution=merge-duplicates,return=minimal';
  const r=await fetch(SB_URL+'/rest/v1/forja_data'+qs,{method,headers:h,body:body?JSON.stringify(body):undefined});if(!r.ok){let m='Error '+r.status;try{const j=await r.json();m=j.message||m}catch(e){}throw new Error(m)}return method==='GET'?r.json():null}
-const CFGK=['goal','skills','picks','pl','plan','meas','achSeen','gym','vid','sound','vol','voice','next','u'];
+const CFGK=['name','goal','skills','picks','pl','plan','meas','achSeen','gym','vid','sound','vol','voice','next','u'];
 const pack=()=>{const c={};for(const k of CFGK)c[k]=S[k];return{v:3,sessions:S.sessions.map(clean),del:S.del,cfg:c}};
 function unpack(d){if(!d||typeof d!=='object')return false;let ch=false;
  const del=new Set([...(S.del||[]),...(Array.isArray(d.del)?d.del:[])]),loc={};for(const s of S.sessions)loc[s.id]=s;
@@ -1248,35 +1286,74 @@ async function cloudSync(force){
  catch(e){APPLY=false;DIRTY=true;setSyncTxt(navigator.onLine===false?'Sin internet: se sincroniza cuando vuelva la conexión':'No se pudo sincronizar: '+e.message)}
  finally{SYNCING=false;if(DIRTY&&AUTH&&!syncT)syncT=setTimeout(()=>{syncT=null;cloudSync()},15000)}}
 function markDirty(){if(!CLOUD_OK||!AUTH||APPLY)return;DIRTY=true;clearTimeout(syncT);syncT=setTimeout(()=>{syncT=null;cloudSync()},2000)}
-function renderAcct(){const box=$('#acct');if(!CLOUD_OK){box.hidden=true;return}box.hidden=false;
- $('#acctT').textContent=AUTH?AUTH.email||'Sesión iniciada':'Sin sesión';$('#acctBtn').textContent=AUTH?'Cerrar sesión':'Iniciar sesión';$('#acctSyncBtn').hidden=!AUTH;setSyncTxt(SYNCMSG);
- $('#sync').textContent=AUTH?'Guardado en este dispositivo y en tu cuenta de Forja':'Guardado en este dispositivo'}
-let AMODE='in';
-function setMode(m){AMODE=m;$('#pwRules').hidden=m!=='up';pwCheck();$('#aGoL').textContent=m==='in'?'Entrar':'Crear cuenta';$('#aMode').textContent=m==='in'?'¿No tienes cuenta? Crea una':'¿Ya tienes cuenta? Inicia sesión';$('#aPass').setAttribute('autocomplete',m==='in'?'current-password':'new-password');$('#aErr').textContent=''}
+function renderAcct(){const c=CLOUD_OK&&!!AUTH;$$('#acct .row,#acctOut').forEach(el=>el.hidden=!c);if(!c)$('#pwBox').hidden=true;$('#acctClaude').hidden=CLOUD_OK;setSyncTxt(SYNCMSG);
+ $('#sync').textContent=CLOUD_OK?(AUTH?'Guardado en este dispositivo y en tu cuenta de Forja':'Guardado en este dispositivo'):$('#sync').textContent}
+let AMODE='in',RESET_EMAIL='',RESEND_AT=0;
+const MODES={
+ in:{sub:'Inicia sesión para entrar a Forja. Tus entrenos quedan guardados en la nube y los ves en cualquier dispositivo.',go:'Entrar',alt:'¿No tienes cuenta? Crea una',pass:1,pl:'Contraseña',forgot:1},
+ up:{sub:'Crea tu cuenta de Forja. Usa una contraseña que no uses en otro lado.',go:'Crear cuenta',alt:'¿Ya tienes cuenta? Inicia sesión',pass:1,pl:'Contraseña',rules:1},
+ forgot:{sub:'Escribe tu correo y te enviamos un código para crear una contraseña nueva.',go:'Enviar código',alt:'Volver a iniciar sesión'},
+ code:{sub:'Revisa tu correo, también el spam. Escribe el código que te llegó y tu contraseña nueva.',go:'Cambiar contraseña',alt:'Volver a iniciar sesión',pass:1,pl:'Contraseña nueva',rules:1,code:1}};
+const rulesHTML=v=>PWR.map(([r,t])=>`<li class="${r.test(v)?'ok':''}">${t}</li>`).join('');
+const pwOk=v=>PWR.every(([r])=>r.test(v));
+function pwCheck(){const v=$('#aPass').value;$('#pwRules').innerHTML=rulesHTML(v);return pwOk(v)}
+function setMode(m){AMODE=m;const c=MODES[m];$('#authSub').textContent=c.sub;$('#aGoL').textContent=c.go;$('#aMode').textContent=c.alt;
+ $('#aPassL').hidden=$('#aPassW').hidden=!c.pass;$('#aPassL').textContent=c.pl||'Contraseña';$('#aCodeW').hidden=!c.code;$('#aForgot').hidden=!c.forgot;$('#aResend').hidden=m!=='code';$('#pwRules').hidden=!c.rules;
+ $('#aEmail').readOnly=m==='code';$('#aPass').setAttribute('autocomplete',m==='in'?'current-password':'new-password');if(m!=='in')$('#aPass').value='';$('#aErr').textContent='';pwCheck()}
 function openAuth(){if(!CLOUD_OK)return;$('#authLogo').innerHTML=$('.brand .logo').innerHTML;setMode('in');$('#auth').hidden=false;setTimeout(()=>$('#aEmail').focus(),350)}
 function closeAuth(){$('#auth').hidden=true}
 $('#aMode').onclick=()=>setMode(AMODE==='in'?'up':'in');
+$('#aForgot').onclick=()=>setMode('forgot');
 $('#aEye').onclick=()=>{const p=$('#aPass'),v=p.type==='password';p.type=v?'text':'password';$('#aEye').setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')};
-$('#aSkip').onclick=()=>{try{localStorage.setItem(SKK,'1')}catch(e){}closeAuth();toast('Puedes iniciar sesión cuando quieras en Ajustes')};
-const AERR=[[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/password should be|weak_password|should contain/i,'La contraseña no cumple las reglas de seguridad'],[/rate limit|too many|over_email_send_rate_limit/i,'Demasiados intentos: espera un momento'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
+const AERR=[[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/signups? not allowed|signup_disabled/i,'Los registros nuevos están cerrados'],[/different from the old|same_password/i,'La contraseña nueva debe ser distinta a la anterior'],[/token has expired|otp_expired|invalid.*(token|otp)|otp.*invalid/i,'El código no es válido o ya venció: pide uno nuevo'],[/reauthentication/i,'Por seguridad, cierra sesión y vuelve a entrar antes de cambiarla'],[/password should be|weak_password|should contain/i,'La contraseña no cumple las reglas de seguridad'],[/rate limit|too many|over_email_send_rate_limit|for security purposes/i,'Demasiados intentos: espera un momento e intenta de nuevo'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
 const PWR=[[/^.{8,}$/,'8 caracteres o más'],[/[a-z]/,'Una minúscula'],[/[A-Z]/,'Una mayúscula'],[/[0-9]/,'Un número'],[/[!@#$%^&*()_+\-=\[\]{};'\\:"|<>?,.\/`~]/,'Un símbolo: ! @ # $ % & * ?']];
-function pwCheck(){const v=$('#aPass').value;$('#pwRules').innerHTML=PWR.map(([r,t])=>`<li class="${r.test(v)?'ok':''}">${t}</li>`).join('');return PWR.every(([r])=>r.test(v))}
-$('#aPass').addEventListener('input',()=>{if(AMODE==='up')pwCheck()});
+$('#aPass').addEventListener('input',()=>{if(MODES[AMODE].rules)pwCheck()});
 const aerr=m=>{for(const [r,t] of AERR)if(r.test(m))return t;return m};
-$('#authF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim(),pw=$('#aPass').value,go=$('#aGo');
+async function sbUser(body){const t=await token();if(!t)throw new Error('sin sesión');const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_code||j.error))||'Error '+r.status);return j}
+function resetLocal(){const keep={sound:S.sound,vol:S.vol,voice:S.voice};Object.assign(S,{name:'',sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],achSeen:null,gym:true,vid:{},next:0,u:0,del:[]},keep);applyPlan();draft=null;saveDraft()}
+async function afterLogin(){if(S.owner&&S.owner!==AUTH.uid)resetLocal();S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false;
+ closeAuth();$('#aPass').value='';$('#aCode').value='';renderAcct();renderHead();toast('Sesión iniciada: sincronizando');LASTSYNC=0;await cloudSync(true);
+ if(!Array.isArray(S.achSeen)){S.achSeen=achNow();saveLocal()}renderAll(false);renderHead();if(LASTSYNC)toast('Tus datos están al día')}
+$('#aResend').onclick=async()=>{if(Date.now()<RESEND_AT){$('#aErr').textContent=`Espera ${Math.ceil((RESEND_AT-Date.now())/1000)} s para pedir otro código`;return}
+ try{await sbAuth('recover',{email:RESET_EMAIL});RESEND_AT=Date.now()+60000;toast('Te enviamos otro código')}catch(e){$('#aErr').textContent=aerr(e.message)}};
+$('#authF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#aEmail').value.trim(),pw=$('#aPass').value,go=$('#aGo'),c=MODES[AMODE];
  if(!/^\S+@\S+\.\S+$/.test(em)){$('#aErr').textContent='Escribe un correo válido';return}
- if(AMODE==='up'&&!pwCheck()){$('#aErr').textContent='La contraseña no cumple todas las reglas';return}
- if(!pw){$('#aErr').textContent='Escribe tu contraseña';return}
+ const code=$('#aCode').value.replace(/\D/g,'');
+ if(c.code&&code.length<6){$('#aErr').textContent='Escribe el código completo que te llegó al correo';return}
+ if(c.rules&&!pwCheck()){$('#aErr').textContent='La contraseña no cumple todas las reglas';return}
+ if(c.pass&&!pw){$('#aErr').textContent='Escribe tu contraseña';return}
  go.classList.add('busy');$('#aErr').textContent='';
- try{let j;
-  if(AMODE==='up'){j=await sbAuth('signup',{email:em,password:pw});if(!j||!j.access_token){setMode('in');$('#aErr').textContent='Cuenta creada. Confirma tu correo (revisa también el spam) y luego inicia sesión.';return}}
-  else j=await sbAuth('token?grant_type=password',{email:em,password:pw});
-  if(!setSession(j))throw new Error('No se pudo iniciar sesión');
-  closeAuth();$('#aPass').value='';renderAcct();toast('Sesión iniciada: sincronizando');LASTSYNC=0;await cloudSync(true);if(LASTSYNC)toast('Tus datos ya están en la nube')}
+ try{
+  if(AMODE==='forgot'){await sbAuth('recover',{email:em});RESET_EMAIL=em;RESEND_AT=Date.now()+60000;setMode('code');$('#aEmail').value=em;toast('Te enviamos un código a tu correo');setTimeout(()=>$('#aCode').focus(),200);return}
+  let j;
+  if(AMODE==='code'){j=await sbAuth('verify',{type:'recovery',email:RESET_EMAIL||em,token:code});if(!setSession(j))throw new Error('No se pudo verificar el código');await sbUser({password:pw});toast('Contraseña actualizada')}
+  else if(AMODE==='up'){j=await sbAuth('signup',{email:em,password:pw});if(!j||!j.access_token){setMode('in');$('#aEmail').value=em;$('#aErr').textContent='Cuenta creada. Confirma tu correo (revisa también el spam) y luego inicia sesión.';return}if(!setSession(j))throw new Error('No se pudo iniciar sesión')}
+  else{j=await sbAuth('token?grant_type=password',{email:em,password:pw});if(!setSession(j))throw new Error('No se pudo iniciar sesión')}
+  await afterLogin()}
  catch(err){$('#aErr').textContent=aerr(err.message||String(err))}
  finally{go.classList.remove('busy')}});
-$('#acctBtn').onclick=async()=>{if(!AUTH){openAuth();return}const t=AUTH.at;AUTH=null;saveAuth();LASTSYNC=0;renderAcct();toast('Sesión cerrada. Tus datos siguen en este dispositivo.');try{await sbAuth('logout',{},t)}catch(e){}};
+$('#acctOut').onclick=async()=>{if(!AUTH)return;const b=$('#acctOut');b.classList.add('busy');if(DIRTY){try{await cloudSync(true)}catch(e){}}const t=AUTH.at;AUTH=null;saveAuth();LASTSYNC=0;b.classList.remove('busy');
+ closeProf();closeSet();if(!run.hidden)closeRun();renderAcct();openAuth();toast('Sesión cerrada');try{await sbAuth('logout',{},t)}catch(e){}};
 $('#acctSyncBtn').onclick=()=>{cloudSync(true)};
+$('#pwTgl').onclick=()=>{const b=$('#pwBox');b.hidden=!b.hidden;if(!b.hidden){$('#pfPass').value='';$('#pfErr').textContent='';pfCheck();setTimeout(()=>$('#pfPass').focus(),100)}};
+function pfCheck(){const v=$('#pfPass').value;$('#pfRules').innerHTML=rulesHTML(v);return pwOk(v)}
+$('#pfPass').addEventListener('input',pfCheck);
+$('#pfEye').onclick=()=>{const p=$('#pfPass'),v=p.type==='password';p.type=v?'text':'password';$('#pfEye').setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')};
+$('#pfPassGo').onclick=async()=>{if(!pfCheck()){$('#pfErr').textContent='La contraseña no cumple todas las reglas';return}const b=$('#pfPassGo');b.classList.add('busy');$('#pfErr').textContent='';
+ try{await sbUser({password:$('#pfPass').value});$('#pwBox').hidden=true;$('#pfPass').value='';toast('Contraseña actualizada');buzz(20)}catch(e){$('#pfErr').textContent=aerr(e.message||String(e))}finally{b.classList.remove('busy')}};
+
+/* ---------- perfil ---------- */
+function dispName(){if(S.name)return S.name;const em=AUTH&&AUTH.email;if(!em)return'';const w=em.split('@')[0].split(/[._\-+0-9]+/).filter(Boolean)[0]||'';return cap(w.toLowerCase())}
+function renderHead(){const n=dispName();$('#hi').textContent=n?`Hola, ${n}`:'Tu perfil';$('#hav').textContent=(n||'F').charAt(0).toUpperCase()}
+function renderProf(){const n=dispName();$('#pav').textContent=(n||'F').charAt(0).toUpperCase();if(document.activeElement!==$('#pfName'))$('#pfName').value=S.name||n;
+ $('#pfMail').textContent=AUTH&&AUTH.email?AUTH.email:(CLOUD_OK?'':'Versión dentro de Claude');
+ const st=streaks(),L=[...S.sessions].sort((a,b)=>a.date<b.date?-1:1),ach=new Set([...achNow(),...(S.achSeen||[])]).size,f=L[0]?pd(L[0].date):null;
+ $('#pfStats').innerHTML=[[S.sessions.length.toLocaleString('es-CO'),S.sessions.length===1?'sesión':'sesiones'],[st.cur,st.cur===1?'semana seguida':'semanas seguidas'],[`${ach}/${ACH.length}`,'logros']].map(([v,l])=>`<div><b class="d">${esc(v)}</b><span>${l}</span></div>`).join('')+(f?`<p class="pfsince">Entrenando desde el ${f.getDate()} de ${MES[f.getMonth()]} de ${f.getFullYear()}</p>`:'');
+ renderAcct();renderLock()}
+function openProf(){const b=$('#brand');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');renderProf();const p=$('#prof');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
+function closeProf(){const p=$('#prof');p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},550)}
+$('#brand').onclick=openProf;$('#pfx').onclick=closeProf;
+$('#pfName').addEventListener('change',e=>{S.name=e.target.value.trim().replace(/\s+/g,' ').slice(0,30);save(true);renderHead();renderProf()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AUTH&&Date.now()-LASTSYNC>20000)cloudSync()});
 window.addEventListener('online',()=>{if(AUTH)cloudSync()});
 
@@ -1293,7 +1370,8 @@ if(HASLOCK){
 /* ---------- arranque ---------- */
 window.claude?.hot?.snapshot?.(()=>({draft}));
 function boot(data){if(!draft&&data&&data.draft&&DAYS[data.draft.day])draft=data.draft;renderPlan();renderHoy(true);renderProg(false);renderMus();renderPhotos();renderRem();syncRem();
- if(CLOUD_OK){renderAcct();if(AUTH)setTimeout(()=>cloudSync(),400);else{let sk=null;try{sk=localStorage.getItem(SKK)}catch(e){}if(!sk)openAuth()}}}
+ renderHead();
+ if(CLOUD_OK){renderAcct();if(AUTH){if(!S.owner){S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false}setTimeout(()=>cloudSync(),400)}else openAuth()}}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

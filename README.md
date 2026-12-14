@@ -35,6 +35,7 @@
 | **Logros** | 20 logros por constancia, récords, volumen y calistenia, con animación al desbloquearlos |
 | **Música** | Playlists de Spotify por día que se abren con un toque |
 | **Cuenta** | Inicio de sesión con correo, contraseña con mayúsculas, minúsculas, números y símbolos, y sincronización en la nube (Supabase) para usarla en varios dispositivos |
+| **Perfil** | Se abre tocando el logo: nombre, estadísticas, cambiar contraseña, bloqueo con huella, respaldo y cierre de sesión. Login obligatorio y recuperación de contraseña con código por correo |
 | **Datos** | Guardado local, respaldo en archivo `.json` para pasar datos entre la web y Android |
 
 ### Solo en Android
