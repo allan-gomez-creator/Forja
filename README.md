@@ -4,6 +4,8 @@
 
 <h1 align="center">Forja</h1>
 
+<p align="center"><a href="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml"><img src="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml/badge.svg" alt="APK de Android"></a><br><a href="https://github.com/allan-gomez-creator/Forja/releases/latest"><b>Descargar el APK más reciente</b></a></p>
+
 <p align="center">
   App personal de entrenamiento para gimnasio y calistenia, pensada para ser constante.<br>
   Rutinas, temporizador de descanso, progreso por ejercicio, resumen semanal y logros.<br>
