@@ -272,6 +272,11 @@ public class MainActivity extends AppCompatActivity {
         runPendingJs();
     }
 
+    private static String clip(String v) {
+        if (v == null) return "";
+        return v.length() > 120 ? v.substring(0, 120) : v;
+    }
+
     private void runPendingJs() {
         if (!pageReady || pendingJs == null || web == null) return;
         String js = pendingJs;
@@ -388,6 +393,7 @@ public class MainActivity extends AppCompatActivity {
             showLock();
         }
         hiddenAt = 0L;
+        Rest.clearDone(this);
     }
 
     private void openExternal(Uri uri) {
@@ -464,6 +470,17 @@ public class MainActivity extends AppCompatActivity {
                 i.putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(i, "Guardar respaldo"));
             });
+        }
+
+        /** Descanso en la pantalla bloqueada: cuenta regresiva hasta "end" (milisegundos) y aviso al terminar. */
+        @JavascriptInterface
+        public void restStart(double end, String title, String text, String doneTitle) {
+            Rest.start(MainActivity.this, (long) end, clip(title), clip(text), clip(doneTitle));
+        }
+
+        @JavascriptInterface
+        public void restStop() {
+            Rest.stop(MainActivity.this);
         }
 
         /** Abre el inicio de sesión de Google en el navegador (Google no permite hacerlo dentro de un WebView). */

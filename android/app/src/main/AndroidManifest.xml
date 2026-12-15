@@ -37,6 +37,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Fin del descanso con la app en segundo plano -->
+        <receiver
+            android:name=".RestReceiver"
+            android:exported="false" />
+
         <!-- Para compartir la imagen de la semana -->
         <provider
             android:name="androidx.core.content.FileProvider"

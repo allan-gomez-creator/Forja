@@ -1089,12 +1089,15 @@ function guide(k){if(!draft)return;const D=DAYS[draft.day],B=k==='w'?D.warm:D.co
 const sheet=$('#sheet'),arc=$('#arc'),CIRC=2*Math.PI*52;arc.style.strokeDasharray=CIRC;
 let T=null;
 function timer(mode,sec,label,next,onDone){
- stopTimer(false);if(mode!=='guide'&&GD){GD=null;paintGuide()}T={mode,dur:sec*1000,end:Date.now()+sec*1000,onDone,lb:-1,w:0};
+ stopTimer(false);if(mode!=='guide'&&GD){GD=null;paintGuide()}T={mode,dur:sec*1000,end:Date.now()+sec*1000,onDone,lb:-1,w:0,lbl:label,nx:next||''};
  $('#sl').textContent=label;$('#snext').textContent=next||'';$('#spr').hidden=true;$('#skip').textContent=mode==='hold'?'Parar':mode==='guide'?'Siguiente':'Saltar';
  sheet.classList.remove('go','hot');sheet.classList.add('on');run.classList.add('resting');arm();tick();T.iv=setInterval(cue,200);
  if(mode==='hold')say('Aguanta');
 }
-function arm(){clearTimeout(T.to);T.to=setTimeout(()=>tDone(),Math.max(0,T.end-Date.now())+30)}
+function arm(){clearTimeout(T.to);T.to=setTimeout(()=>tDone(),Math.max(0,T.end-Date.now())+30);natRest()}
+const NDONE={rest:'¡A la siguiente serie!',guide:'Siguiente parte',tm:'Tiempo cumplido'};
+function natRest(){if(!T||T.mode==='hold'||!AND||!AND.restStart)return;try{AND.restStart(T.end,T.mode==='rest'?'Descanso':T.lbl,T.nx,NDONE[T.mode]||'Tiempo')}catch(e){}}
+function natStop(){if(AND&&AND.restStop)try{AND.restStop()}catch(e){}}
 function cue(){
  if(!T)return;const s=Math.ceil(Math.max(0,T.end-Date.now())/1000);
  if(T.dur>=12000&&s<=10&&s>3&&!T.w){T.w=1;SFX.warn();say('Quedan diez segundos')}
@@ -1106,14 +1109,14 @@ function tick(){
  if(left<=0){tDone();return}T.raf=requestAnimationFrame(tick);
 }
 function tDone(){
- if(!T)return;const cb=T.onDone,m=T.mode;cancelAnimationFrame(T.raf);clearTimeout(T.to);clearInterval(T.iv);T=null;
- SFX.done();buzz([300,120,300]);
- if(cb){say('Listo');cb();if(T)return}
- const w=m==='rest'?'¡Vamos!':'Tiempo';say(w);
+ if(!T)return;const cb=T.onDone,m=T.mode,late=Date.now()-T.end>2500&&AND&&AND.restStart&&m!=='hold';cancelAnimationFrame(T.raf);clearTimeout(T.to);clearInterval(T.iv);T=null;natStop();
+ if(!late){SFX.done();buzz([300,120,300])}
+ if(cb){if(!late)say('Listo');cb();if(T)return}
+ const w=m==='rest'?'¡Vamos!':'Tiempo';if(!late)say(w);
  $('#sv').textContent='0:00';$('#sl').textContent=w;arc.style.strokeDashoffset=CIRC;sheet.classList.remove('hot');sheet.classList.add('go');
  setTimeout(()=>{if(!T){sheet.classList.remove('on','go');run.classList.remove('resting')}},1400);
 }
-function stopTimer(hide){if(T){cancelAnimationFrame(T.raf);clearTimeout(T.to);clearInterval(T.iv);T=null}if(hide!==false){sheet.classList.remove('on','go','hot');run.classList.remove('resting')}}
+function stopTimer(hide){if(T){cancelAnimationFrame(T.raf);clearTimeout(T.to);clearInterval(T.iv);T=null;natStop()}if(hide!==false){sheet.classList.remove('on','go','hot');run.classList.remove('resting')}}
 $('#skip').onclick=()=>{if(T&&T.mode==='hold')say('');if(T&&T.mode==='guide'){tDone();return}stopTimer(true)};
 $('#p15').onclick=()=>{if(!T)return;T.end+=15000;T.dur+=15000;T.lb=-1;if(T.end-Date.now()>10500)T.w=0;sheet.classList.remove('hot');arm()};
 $('#m15').onclick=()=>{if(!T)return;T.end=Math.max(Date.now()+1000,T.end-15000);arm()};
