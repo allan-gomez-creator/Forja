@@ -53,6 +53,13 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .sumnx .rech svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sumnx .s7l li:first-child{border-top:0}
 #incSel{margin-top:10px}#incSel button{padding:0 12px}
+.pavb{position:relative;flex:none;border-radius:50%;padding:0}
+.pavb .cam{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg);transition:transform .3s var(--ease)}
+.pavb .cam svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+@media(hover:hover){.pavb:hover .cam{transform:scale(1.12)}}
+.pavb.busy .pav{opacity:.5}
+.pav.img,.av.img{background:var(--soft);overflow:hidden}
+.pav.img img,.av.img img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -488,7 +495,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 <div id="prof" class="pane pl" hidden role="dialog" aria-label="Tu perfil">
   <header class="rh"><button id="pfx" aria-label="Cerrar perfil"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Perfil</p></div><span></span></header>
   <div class="pnb">
-    <div class="pfh"><span class="pav" id="pav" aria-hidden="true">F</span><div style="flex:1;min-width:0"><label for="pfName" class="vh">Tu apodo</label><input id="pfName" class="pfn" maxlength="20" placeholder="Tu apodo" autocomplete="nickname" enterkeyhint="done"><p id="pfMail" class="mute sm"></p></div></div>
+    <div class="pfh"><button class="pavb" id="pavB" type="button" aria-label="Cambiar foto de perfil"><span class="pav" id="pav" aria-hidden="true">F</span><span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><input type="file" id="avf" accept="image/*" hidden><div style="flex:1;min-width:0"><label for="pfName" class="vh">Tu apodo</label><input id="pfName" class="pfn" maxlength="20" placeholder="Tu apodo" autocomplete="nickname" enterkeyhint="done"><p id="pfMail" class="mute sm"></p><button type="button" class="lnk" id="avDel" hidden style="min-height:32px;padding:0;font-size:14px">Quitar foto</button></div></div>
     <div class="pfs" id="pfStats"></div>
     <div id="acct">
       <h3 class="gh">Cuenta</h3>
@@ -699,7 +706,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- estado ---------- */
 const K='entreno.v1';
-const S={name:'',inc:0,gym:true,vid:{},sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],sound:true,vol:80,voice:true,next:0,u:0};
+const S={name:'',avatar:'',inc:0,gym:true,vid:{},sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],sound:true,vol:80,voice:true,next:0,u:0};
 let draft=null;
 try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&typeof j==='object')Object.assign(S,j)}catch(e){}
 try{draft=JSON.parse(localStorage.getItem(K+'.d')||'null')}catch(e){}
@@ -717,7 +724,7 @@ let DB=null,cfgT=null;const pend=new Set();
 const syncTxt=t=>{const el=$('#sync');if(el)el.textContent=t};
 const clean=o=>{const {synced,...r}=o;return JSON.parse(JSON.stringify(r))};
 async function put(id,obj){if(!DB)return false;try{await DB.db.doc(DB.base+'/'+id).set(clean(obj));return true}catch(e){return false}}
-function queueCfg(){if(!DB)return;clearTimeout(cfgT);cfgT=setTimeout(()=>put('cfg',{k:'cfg',id:'cfg',goal:S.goal,skills:S.skills,picks:S.picks,name:S.name,inc:S.inc,pl:S.pl,plan:S.plan,meas:S.meas,achSeen:S.achSeen,gym:S.gym,vid:S.vid,sound:S.sound,vol:S.vol,voice:S.voice,next:S.next,u:S.u}),700)}
+function queueCfg(){if(!DB)return;clearTimeout(cfgT);cfgT=setTimeout(()=>put('cfg',{k:'cfg',id:'cfg',goal:S.goal,skills:S.skills,picks:S.picks,name:S.name,avatar:S.avatar,inc:S.inc,pl:S.pl,plan:S.plan,meas:S.meas,achSeen:S.achSeen,gym:S.gym,vid:S.vid,sound:S.sound,vol:S.vol,voice:S.voice,next:S.next,u:S.u}),700)}
 async function pushS(s){if(pend.has(s.id))return;pend.add(s.id);if(await put(s.id,s)){s.synced=1;saveLocal()}pend.delete(s.id)}
 function delRemote(id){if(DB){try{DB.db.doc(DB.base+'/'+id).delete().catch(()=>{})}catch(e){}}}
 function merge(docs,fresh){
@@ -728,7 +735,7 @@ function merge(docs,fresh){
  for(const id in rem){const r=rem[id],l=loc[id];out.push(l&&(l.u||0)>(r.u||0)?l:{...r,synced:1})}
  for(const id in loc){if(rem[id])continue;const l=loc[id];if(!l.synced){out.push(l);if(fresh)pushS(l)}else if(!fresh)out.push(l)}
  S.sessions=out;
- if(cfg&&(cfg.u||0)>(S.u||0))Object.assign(S,{goal:cfg.goal??S.goal,skills:cfg.skills??S.skills,picks:cfg.picks??S.picks,pl:Array.isArray(cfg.pl)?cfg.pl:S.pl,plan:cfg.plan&&typeof cfg.plan==='object'&&!Array.isArray(cfg.plan)?cfg.plan:S.plan,meas:Array.isArray(cfg.meas)?cfg.meas:S.meas,achSeen:Array.isArray(cfg.achSeen)?cfg.achSeen:S.achSeen,name:typeof cfg.name==='string'?cfg.name:S.name,inc:cfg.inc??S.inc,gym:cfg.gym??S.gym,vid:cfg.vid&&typeof cfg.vid==='object'?cfg.vid:S.vid,sound:cfg.sound??S.sound,vol:cfg.vol??S.vol,voice:cfg.voice??S.voice,next:cfg.next??0,u:cfg.u}),applyPlan();
+ if(cfg&&(cfg.u||0)>(S.u||0))Object.assign(S,{goal:cfg.goal??S.goal,skills:cfg.skills??S.skills,picks:cfg.picks??S.picks,pl:Array.isArray(cfg.pl)?cfg.pl:S.pl,plan:cfg.plan&&typeof cfg.plan==='object'&&!Array.isArray(cfg.plan)?cfg.plan:S.plan,meas:Array.isArray(cfg.meas)?cfg.meas:S.meas,achSeen:Array.isArray(cfg.achSeen)?cfg.achSeen:S.achSeen,name:typeof cfg.name==='string'?cfg.name:S.name,avatar:typeof cfg.avatar==='string'?cfg.avatar:S.avatar,inc:cfg.inc??S.inc,gym:cfg.gym??S.gym,vid:cfg.vid&&typeof cfg.vid==='object'?cfg.vid:S.vid,sound:cfg.sound??S.sound,vol:cfg.vol??S.vol,voice:cfg.voice??S.voice,next:cfg.next??0,u:cfg.u}),applyPlan();
  else if(fresh&&S.u&&(!cfg||(cfg.u||0)<S.u))queueCfg();
  saveLocal();renderAll(false);
 }
@@ -1370,7 +1377,7 @@ async function token(){if(!AUTH)return null;if(Date.now()<AUTH.exp)return AUTH.a
  catch(e){if(!/fetch|network/i.test(e.message)){AUTH=null;saveAuth();renderAcct();openAuth();toast('Tu sesión venció: vuelve a iniciar sesión')}return null}}
 async function rest(method,qs,body){const t=await token();if(!t)throw new Error('sin sesión');const h={apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'};if(method==='POST')h.Prefer='resolution=merge-duplicates,return=minimal';
  const r=await fetch(SB_URL+'/rest/v1/forja_data'+qs,{method,headers:h,body:body?JSON.stringify(body):undefined});if(!r.ok){let m='Error '+r.status;try{const j=await r.json();m=j.message||m}catch(e){}throw new Error(m)}return method==='GET'?r.json():null}
-const CFGK=['name','inc','goal','skills','picks','pl','plan','meas','achSeen','gym','vid','sound','vol','voice','next','u'];
+const CFGK=['name','avatar','inc','goal','skills','picks','pl','plan','meas','achSeen','gym','vid','sound','vol','voice','next','u'];
 const pack=()=>{const c={};for(const k of CFGK)c[k]=S[k];return{v:3,sessions:S.sessions.map(clean),del:S.del,cfg:c}};
 function unpack(d){if(!d||typeof d!=='object')return false;let ch=false;
  const del=new Set([...(S.del||[]),...(Array.isArray(d.del)?d.del:[])]),loc={};for(const s of S.sessions)loc[s.id]=s;
@@ -1414,7 +1421,7 @@ const PWR=[[/^.{8,}$/,'8 caracteres o más'],[/[a-z]/,'Una minúscula'],[/[A-Z]/
 $('#aPass').addEventListener('input',()=>{if(MODES[AMODE].rules)pwCheck()});
 const aerr=m=>{for(const [r,t] of AERR)if(r.test(m))return t;return m};
 async function sbUser(body){const t=await token();if(!t)throw new Error('sin sesión');const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j?[j.error_code,j.msg||j.message||j.error].filter(Boolean).join(' '):'Error '+r.status);return j}
-function resetLocal(){const keep={sound:S.sound,vol:S.vol,voice:S.voice};Object.assign(S,{name:'',sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],achSeen:null,gym:true,vid:{},next:0,u:0,del:[]},keep);applyPlan();draft=null;saveDraft()}
+function resetLocal(){const keep={sound:S.sound,vol:S.vol,voice:S.voice};Object.assign(S,{name:'',avatar:'',sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],achSeen:null,gym:true,vid:{},next:0,u:0,del:[]},keep);applyPlan();draft=null;saveDraft()}
 async function afterLogin(){if(S.owner&&S.owner!==AUTH.uid)resetLocal();S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false;
  closeAuth();$('#aPass').value='';$('#aCode').value='';renderAcct();renderHead();toast('Sesión iniciada: sincronizando');LASTSYNC=0;await cloudSync(true);
  if(!Array.isArray(S.achSeen)){S.achSeen=achNow();saveLocal()}renderAll(false);renderHead();if(LASTSYNC)toast('Tus datos están al día');setTimeout(askNick,700)}
@@ -1461,12 +1468,23 @@ $('#pfPassGo').onclick=async()=>{const cur=$('#pfCur').value,nw=$('#pfPass').val
 const cleanNick=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().replace(/\s+/g,' ').slice(0,20);
 const initial=n=>n?[...n][0].toUpperCase():'F';
 function dispName(){return S.name||''}
+const AVRX=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/;
+const avOk=v=>typeof v==='string'&&v.length<120000&&AVRX.test(v);
+function paintAv(el,n){if(!el)return;if(avOk(S.avatar)){let im=el.querySelector('img');if(!im){el.textContent='';im=new Image();im.alt='';im.decoding='async';el.appendChild(im)}if(im.getAttribute('src')!==S.avatar)im.src=S.avatar;el.classList.add('img')}else{el.classList.remove('img');el.textContent=initial(n)}}
+function avatarFrom(file){return new Promise((res,rej)=>{if(!file||!/^image\//.test(file.type||''))return rej(new Error('tipo'));if(file.size>30e6)return rej(new Error('grande'));
+ const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const w=im.naturalWidth,h=im.naturalHeight,q=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,192,192);g.drawImage(im,(w-q)/2,Math.max(0,(h-q)*0.35),q,q,0,0,192,192);URL.revokeObjectURL(url);let d=c.toDataURL('image/jpeg',.86);if(d.length>110000)d=c.toDataURL('image/jpeg',.6);res(d)}catch(e){URL.revokeObjectURL(url);rej(e)}};
+ im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};im.src=url})}
+$('#pavB').onclick=()=>$('#avf').click();
+$('#avf').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const b=$('#pavB');b.classList.add('busy');
+ try{const d=await avatarFrom(f);if(!avOk(d))throw new Error('img');S.avatar=d;save(true);renderHead();renderProf();buzz(15);toast('Foto de perfil actualizada')}
+ catch(err){toast(err.message==='tipo'?'Elige una imagen (JPG o PNG)':'No se pudo usar esa imagen')}finally{b.classList.remove('busy')}});
+$('#avDel').onclick=()=>{S.avatar='';save(true);renderHead();renderProf();toast('Foto quitada')};
 function askNick(){if(S.name||!$('#auth').hidden||!$('#nick').hidden)return;$('#nkIn').value='';$('#nkErr').textContent='';$('#nick').hidden=false;setTimeout(()=>$('#nkIn').focus(),350)}
 $('#nkLater').onclick=()=>{$('#nick').hidden=true};
 $('#nkF').addEventListener('submit',e=>{e.preventDefault();const n=cleanNick($('#nkIn').value);if(n.length<2){$('#nkErr').textContent='Escribe al menos 2 letras';return}
  S.name=n;save(true);$('#nick').hidden=true;renderHead();buzz(15);toast(`Listo, ${n}. ¡A entrenar!`)});
-function renderHead(){const n=dispName();$('#hi').textContent=n?`Hola, ${n}`:'Tu perfil';$('#hav').textContent=initial(n)}
-function renderProf(){const n=dispName();$('#pav').textContent=initial(n);if(document.activeElement!==$('#pfName'))$('#pfName').value=n;
+function renderHead(){const n=dispName();$('#hi').textContent=n?`Hola, ${n}`:'Tu perfil';paintAv($('#hav'),n)}
+function renderProf(){const n=dispName();paintAv($('#pav'),n);$('#avDel').hidden=!avOk(S.avatar);if(document.activeElement!==$('#pfName'))$('#pfName').value=n;
  $('#pfMail').textContent=AUTH&&AUTH.email?AUTH.email:(CLOUD_OK?'':'Versión dentro de Claude');
  const st=streaks(),L=[...S.sessions].sort((a,b)=>a.date<b.date?-1:1),ach=new Set([...achNow(),...(S.achSeen||[])]).size,f=L[0]?pd(L[0].date):null;
  $('#pfStats').innerHTML=[[S.sessions.length.toLocaleString('es-CO'),S.sessions.length===1?'sesión':'sesiones'],[st.cur,st.cur===1?'semana seguida':'semanas seguidas'],[`${ach}/${ACH.length}`,'logros']].map(([v,l])=>`<div><b class="d">${esc(v)}</b><span>${l}</span></div>`).join('')+(f?`<p class="pfsince">Entrenando desde el ${f.getDate()} de ${MES[f.getMonth()]} de ${f.getFullYear()}</p>`:'');
