@@ -60,6 +60,20 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .pavb.busy .pav{opacity:.5}
 .pav.img,.av.img{background:var(--soft);overflow:hidden}
 .pav.img img,.av.img img{width:100%;height:100%;object-fit:cover;display:block}
+.calf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:6px 0 22px!important}.calf b{font-size:44px!important}
+.calm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+@media(min-width:560px){.calm{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mo h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 6px;margin:0 0 6px;font-size:inherit}.mo h3 .d{font-size:21px}.mo h3 small{color:var(--acc);font-weight:800;font-size:13px;white-space:nowrap}
+.mo.cur h3 .d{color:var(--acc)}
+.mg7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mg7 i{font-style:normal;font-size:10px;color:var(--mute);text-align:center;font-weight:700;padding-bottom:2px}
+.cd{aspect-ratio:1;display:grid;place-items:center;font-size:11px;border-radius:7px;color:var(--mute);font-variant-numeric:tabular-nums;padding:0;min-height:0}
+.cd.on{background:var(--acc);color:#fff;font-weight:800;animation:cell .5s var(--ease) both;animation-delay:calc(var(--i)*6ms)}
+.cd.on.x2{box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 55%,transparent)}
+.cd.t{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font-weight:800}
+.cd.on.t{box-shadow:inset 0 0 0 2px var(--ink)}
+.cd.fu{opacity:.35}
+.calh{margin-top:20px}
 </style>
 </head>
 <body>
@@ -290,6 +304,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
     <button class="wsl" id="wkSum2" style="margin:0 0 18px"><span>Resumen semanal</span><svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <div class="heat" id="heat" role="img" aria-label="Días entrenados en las últimas 20 semanas"></div>
     <div class="heatl"><span id="heat0"></span><span>Hoy</span></div>
+    <button class="wsl" id="calOpen" style="margin:12px 0 0"><span>Calendario del año</span><svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <h2 class="d sec">Progreso</h2>
     <p class="sech">Elige un ejercicio o una medida. Toca o desliza sobre la línea para ver cada fecha.</p>
     <label for="metric" class="vh">Qué quieres ver</label><select id="metric" class="selm"></select>
@@ -591,6 +606,11 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 @keyframes badgein{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.15) rotate(6deg)}100%{transform:none}}
 .achbb .bdg{width:100%;height:100%}.achc h2{font-size:40px}.achc .cta{margin-top:14px}
 </style>
+<div id="cal" class="pane" hidden role="dialog" aria-label="Calendario del año">
+  <header class="rh"><button id="calx" aria-label="Cerrar calendario"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Calendario</p></div><span></span></header>
+  <div class="s7nav"><button id="calp" aria-label="Año anterior"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><b id="caly" class="d" style="font-size:24px" aria-live="polite"></b><button id="caln" aria-label="Año siguiente"><svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="pnb" id="calb"></div>
+</div>
 <div id="sum7" class="pane" hidden role="dialog" aria-label="Resumen semanal">
   <header class="rh"><button id="s7x" aria-label="Cerrar resumen"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Resumen semanal</p></div><span></span></header>
   <div class="s7nav"><button id="s7p" aria-label="Semana anterior"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><b id="s7l" aria-live="polite"></b><button id="s7n" aria-label="Semana siguiente"><svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -1122,6 +1142,7 @@ $('#rmus').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!$(
 window.onAndroidBack=()=>{
  if(!$('#auth').hidden)return false;
  if(!$('#nick').hidden){$('#nick').hidden=true;return true}
+ if(!$('#cal').hidden){closeCal();return true}
  if(!$('#prof').hidden){closeProf();return true}
  if(!$('#achov').hidden){closeAch();return true}
  if(!$('#sum7').hidden){closeWeek();return true}
@@ -1279,6 +1300,28 @@ $('#setx').onclick=closeSet;
 if(HASREM&&AND.testReminder)$('#remTest').onclick=()=>{if(AND.canNotify&&!AND.canNotify()){AND.askNotify();return}AND.testReminder();toast('Notificación enviada: revisa la barra de arriba')};else $('#remTest').hidden=true;
 
 $('#incSel').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if(!b)return;S.inc=+b.dataset.inc;save(true);renderCfg();buzz(10);toast(S.inc?`Cuando toque subir, sumarás ${fmtN(S.inc)} kg`:'Saltos automáticos')});
+/* ---------- calendario del año ---------- */
+let CALY=new Date().getFullYear();
+function renderCal(){
+ const y=CALY,now=new Date(),t=ymd(now),by={};for(const s of S.sessions){if(s.date&&s.date.startsWith(y+'-'))(by[s.date]=by[s.date]||[]).push(s)}
+ const ds=Object.keys(by),ses=ds.reduce((a,d)=>a+by[d].length,0),mc=Array(12).fill(0);ds.forEach(d=>mc[+d.slice(5,7)-1]++);
+ const bm=Math.max(...mc),bmi=bm?mc.indexOf(bm):-1;let wk=0,wkOk=0;
+ const f0=S.sessions.reduce((a,s)=>!a||s.date<a?s.date:a,''),st0=f0?new Date(Math.max(+mon(new Date(y,0,1)),+mon(pd(f0)))):null;
+ if(st0)for(let m=st0;m<=now&&m.getFullYear()<=y;m=addD(m,7)){let n=0;for(let i=0;i<7;i++)if(by[ymd(addD(m,i))])n++;if(+m===+mon(now)&&n<S.goal)continue;wk++;if(n>=S.goal)wkOk++}
+ const yrs=S.sessions.map(s=>+String(s.date).slice(0,4)).filter(Boolean),minY=Math.min(now.getFullYear(),...yrs);
+ $('#caly').textContent=y;$('#caln').disabled=y>=now.getFullYear();$('#calp').disabled=y<=minY;
+ let h=`<div class="figs calf">${[[ds.length,'días entrenados'],[ses,ses===1?'sesión':'sesiones'],[bmi>=0?cap(MES[bmi]).slice(0,3):'—',bm?`mejor mes · ${bm} días`:'mejor mes'],[wk?Math.round(wkOk/wk*100)+'%':'—','semanas con la meta']].map(([v,l])=>`<div><b class="d">${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('')}</div><div class="calm">`;
+ for(let m=0;m<12;m++){const f=new Date(y,m,1),off=(f.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();let c='';for(let i=0;i<off;i++)c+='<span></span>';
+  for(let d=1;d<=nd;d++){const x=new Date(y,m,d),k=ymd(x),L=by[k],cl=(L?' on':'')+(L&&L.length>1?' x2':'')+(k===t?' t':'')+(x>now?' fu':'');
+   c+=L?`<button class="cd${cl}" data-cd="${k}" style="--i:${d}" aria-label="${d} de ${MES[m]}: ${L.length===1?'1 sesión':L.length+' sesiones'}">${d}</button>`:`<span class="cd${cl}">${d}</span>`}
+  h+=`<section class="mo${y===now.getFullYear()&&m===now.getMonth()?' cur':''}"><h3><span class="d">${cap(MES[m])}</span><small>${mc[m]?mc[m]+(mc[m]===1?' día':' días'):''}</small></h3><div class="mg7">${WD.map(w=>`<i>${w}</i>`).join('')}${c}</div></section>`}
+ $('#calb').innerHTML=h+'</div><p class="mute sm calh">Toca un día pintado para ver qué entrenaste.</p>'}
+function openCal(){CALY=new Date().getFullYear();renderCal();const p=$('#cal');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
+function closeCal(){const p=$('#cal');p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},550)}
+$('#calOpen').onclick=openCal;$('#calx').onclick=closeCal;
+$('#calp').onclick=()=>{CALY--;renderCal();buzz(8)};$('#caln').onclick=()=>{CALY++;renderCal();buzz(8)};
+$('#calb').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;const k=b.dataset.cd,x=pd(k),L=S.sessions.filter(s=>s.date===k).sort((a,c)=>a.end-c.end);if(!L.length)return;buzz(8);
+ toast(`${cap(WDL[x.getDay()])} ${x.getDate()} de ${MES[x.getMonth()]}: `+L.map(s=>`Día ${s.day} · ${DAYS[s.day]?DAYS[s.day].t:''} · ${Math.round((s.dur||0)/60)} min · ${sSets(s)} series`).join(' + '))});
 /* ---------- récords, resumen semanal y logros ---------- */
 const TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>';
 const UPI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
