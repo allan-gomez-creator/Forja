@@ -83,6 +83,11 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .gbtn svg{width:22px;height:22px;flex:none}.gbtn:active{transform:scale(.98)}@media(hover:hover){.gbtn:hover{border-color:var(--ink)}}
 .gbtn.busy{opacity:.6;pointer-events:none}
 .gw{display:grid;gap:8px}
+.tbtn small{margin-left:auto;padding-left:10px;opacity:.7;font-weight:600;font-size:14px;white-space:nowrap}.tbtn[data-guide]{width:100%}
+.tmo{display:block;margin:-8px 0 14px;font-size:15px;min-height:40px}
+.tbtn[aria-pressed="true"]{background:var(--acc);color:#fff}
+.ci.cur{box-shadow:inset 0 0 0 2px var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--soft))}
+.ci.cur span:last-child{font-weight:700}
 </style>
 </head>
 <body>
@@ -549,7 +554,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
     <div class="bkr"><button id="dl" class="ghost" hidden>Descargar respaldo</button><button id="cp" class="ghost">Copiar respaldo</button><label class="ghost fileb" for="impf">Importar archivo</label><input id="impf" type="file" accept=".json,application/json,text/plain" hidden></div>
     <details class="bk"><summary>Pegar un respaldo como texto</summary><div><label for="imp" class="mute sm">Pega aquí el texto del respaldo</label><textarea id="imp"></textarea><button id="ri" class="ghost">Restaurar</button></div></details>
     <h3 class="gh">Acerca de Forja</h3>
-    <p class="mute sm">Versión 1.3 · Hecha por Allan Gómez · Bogotá</p>
+    <p class="mute sm">Versión 1.4 · Hecha por Allan Gómez · Bogotá</p>
     <a class="ghost lnkb" href="https://github.com/allan-gomez-creator/Forja" target="_blank" rel="noopener">Ver el código en GitHub</a>
   </div>
 </div>
@@ -961,8 +966,9 @@ function start(day){
 function blkCard(b,bi){
  const D=DAYS[draft.day],w=b.k==='w',B=w?D.warm:D.cool,arr=w?draft.w:draft.c,ttl=w?'Calentamiento':'Flexibilidad final',sec=parseInt(B.m)*60;
  return `<article class="card" data-b="${bi}"><p class="kick">${w?'Antes de empezar':'Para cerrar'}</p><h2 class="d">${ttl}</h2><div class="tgt"><b class="d">${esc(B.m)} min</b><span>${w?'Movilidad para entrar en calor':'Respira largo y profundo'}</span></div>
- <button class="tbtn" data-tm="${sec}" data-lbl="${ttl}">${PLAY}<span>Cronómetro de ${parseInt(B.m)} min</span></button>
- <ul class="ckl">${B.l.map((t,i)=>`<li><button class="ci${arr[i]?' ok':''}" data-ck="${b.k}" data-i="${i}"><span class="box">${CHK}</span><span>${esc(t)}</span></button></li>`).join('')}</ul></article>`;
+ <button class="tbtn" data-guide="${b.k}" aria-pressed="${GD&&GD.k===b.k?'true':'false'}">${PLAY}<span>${GD&&GD.k===b.k?'Detener guía':(w?'Calentamiento guiado':'Flexibilidad guiada')}</span><small>${B.l.length} × ${fmt(gPer(B))}</small></button>
+ <button class="lnk tmo" data-tm="${sec}" data-lbl="${ttl}">Solo cronómetro de ${parseInt(B.m)} min</button>
+ <ul class="ckl">${B.l.map((t,i)=>`<li><button class="ci${arr[i]?' ok':''}${GD&&GD.k===b.k&&GD.i===i?' cur':''}" data-ck="${b.k}" data-i="${i}"><span class="box">${CHK}</span><span>${esc(t)}</span></button></li>`).join('')}</ul></article>`;
 }
 function row(e,j,k,s){
  return `<li class="set${e.h?' h':''}${s.ok?' ok':''}${s.ok&&s.pr?' pr':''}" data-j="${j}" data-k="${k}"><button class="sn d" data-ok="1" aria-label="Marcar serie ${k+1}">${k+1}</button>${e.h
@@ -992,7 +998,7 @@ function openRun(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{run.classList.add('on');track.scrollLeft=draft.i*track.clientWidth;nav()}));
  clock();clearInterval(clockI);clockI=setInterval(clock,1000);wake();
 }
-function closeRun(){run.classList.remove('on');clearInterval(clockI);stopTimer(true);sleep();setTimeout(()=>{if(!run.classList.contains('on'))run.hidden=true},600)}
+function closeRun(){GD=null;run.classList.remove('on');clearInterval(clockI);stopTimer(true);sleep();setTimeout(()=>{if(!run.classList.contains('on'))run.hidden=true},600)}
 function clock(){if(draft)$('#rclock').textContent=fmt(Math.floor((Date.now()-draft.t0)/1000))}
 const bDone=b=>b.k==='w'?draft.w.every(Boolean):b.k==='c'?draft.c.every(Boolean):draft.ex[b.j].sets.every(s=>s.ok);
 function nav(){
@@ -1021,7 +1027,8 @@ track.addEventListener('click',e=>{
  if(t.dataset.st){const g=t.closest('.gp'),[f,d]=t.dataset.st.split(':');stepSet(+g.dataset.j,+g.dataset.k,f,+d);buzz(8);return}
  if(t.dataset.rep){const g=t.closest('.gp'),j=+g.dataset.j,k=+g.dataset.k,x=draft.ex[j],pv=x.sets[k-1];if(pv){Object.assign(x.sets[k],{kg:pv.kg,r:pv.r,t:pv.t});syncInputs(j,k);saveDraft();buzz(12)}return}
  if(t.dataset.add!=null){const j=+t.dataset.add,x=draft.ex[j],ex=DAYS[draft.day].ex[j];x.sets.push({kg:x.sets.at(-1)?.kg||'',r:'',t:'',ok:0});$(`.sets[data-j="${j}"]`,track).insertAdjacentHTML('beforeend',row(ex,j,x.sets.length-1,x.sets.at(-1)));saveDraft();nav();placeGP(j);return}
- if(t.dataset.tm){timer('tm',+t.dataset.tm,t.dataset.lbl,'Marca cada parte a medida que la haces',null);return}
+ if(t.dataset.guide){if(GD&&GD.k===t.dataset.guide){stopGuide();stopTimer(true);toast('Guía detenida')}else guide(t.dataset.guide);return}
+ if(t.dataset.tm){GD=null;paintGuide();timer('tm',+t.dataset.tm,t.dataset.lbl,'Marca cada parte a medida que la haces',null);return}
  const li=t.closest('.set');if(!li)return;
  const j=+li.dataset.j,k=+li.dataset.k,st=draft.ex[j].sets[k],ex=DAYS[draft.day].ex[j];
  if(t.dataset.hold){const inp=$('input',li),sec=Math.min(600,parseInt(inp.value)||ex.h);timer('hold',sec,'Aguanta',`Serie ${k+1} · ${ex.n}`,()=>{st.t=String(sec);inp.value=sec;setOk(li,j,k,true)});return}
@@ -1061,12 +1068,29 @@ function setOk(li,j,k,on){
  if(all)setTimeout(()=>{if(draft&&draft.i===j+1)go(j+2)},750);
 }
 
+/* ---------- calentamiento y flexibilidad guiados ---------- */
+let GD=null;
+const gPer=B=>Math.max(20,Math.round(parseInt(B.m)*60/Math.max(1,B.l.length)/5)*5);
+function paintGuide(){if(!draft)return;$$('[data-guide]',track).forEach(b=>{const k=b.dataset.guide,D=DAYS[draft.day],B=k==='w'?D.warm:D.cool,on=!!(GD&&GD.k===k);b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('span').textContent=on?'Detener guía':(k==='w'?'Calentamiento guiado':'Flexibilidad guiada')});
+ $$('.ci',track).forEach(c=>c.classList.toggle('cur',!!(GD&&c.dataset.ck===GD.k&&+c.dataset.i===GD.i)))}
+function stopGuide(){GD=null;paintGuide()}
+function guide(k){if(!draft)return;const D=DAYS[draft.day],B=k==='w'?D.warm:D.cool,arr=k==='w'?draft.w:draft.c,L=B.l,per=gPer(B);
+ let i=arr.findIndex(x=>!x);if(i<0){arr.fill(0);i=0;$$(`.ci[data-ck="${k}"]`,track).forEach(c=>c.classList.remove('ok'))}
+ const me={k,i};GD=me;
+ const step=()=>{if(GD!==me||!draft)return;const n=L[me.i+1];paintGuide();
+  timer('guide',per,L[me.i],n?`Siguiente: ${n}`:(k==='w'?'Después: tu primer ejercicio':'Último estiramiento'),()=>{
+   if(GD!==me||!draft)return;arr[me.i]=1;saveDraft();const c=$(`.ci[data-ck="${k}"][data-i="${me.i}"]`,track);if(c)c.classList.add('ok');nav();
+   if(me.i+1<L.length){me.i++;step()}
+   else{GD=null;paintGuide();const msg=k==='w'?'Calentamiento listo':'Flexibilidad lista';toast(msg);setTimeout(()=>say(k==='w'?'Calentamiento listo. A entrenar':'Listo. Buen trabajo'),700);
+    const card=c&&c.closest('.card');if(card)setTimeout(()=>{if(draft&&draft.i===+card.dataset.b)go(draft.i+1)},1500)}});
+  setTimeout(()=>{if(GD===me)say(L[me.i])},me.i===i?150:900)};
+ buzz(15);step()}
 /* ---------- temporizador ---------- */
 const sheet=$('#sheet'),arc=$('#arc'),CIRC=2*Math.PI*52;arc.style.strokeDasharray=CIRC;
 let T=null;
 function timer(mode,sec,label,next,onDone){
- stopTimer(false);T={mode,dur:sec*1000,end:Date.now()+sec*1000,onDone,lb:-1,w:0};
- $('#sl').textContent=label;$('#snext').textContent=next||'';$('#spr').hidden=true;$('#skip').textContent=mode==='hold'?'Parar':'Saltar';
+ stopTimer(false);if(mode!=='guide'&&GD){GD=null;paintGuide()}T={mode,dur:sec*1000,end:Date.now()+sec*1000,onDone,lb:-1,w:0};
+ $('#sl').textContent=label;$('#snext').textContent=next||'';$('#spr').hidden=true;$('#skip').textContent=mode==='hold'?'Parar':mode==='guide'?'Siguiente':'Saltar';
  sheet.classList.remove('go','hot');sheet.classList.add('on');run.classList.add('resting');arm();tick();T.iv=setInterval(cue,200);
  if(mode==='hold')say('Aguanta');
 }
@@ -1090,7 +1114,7 @@ function tDone(){
  setTimeout(()=>{if(!T){sheet.classList.remove('on','go');run.classList.remove('resting')}},1400);
 }
 function stopTimer(hide){if(T){cancelAnimationFrame(T.raf);clearTimeout(T.to);clearInterval(T.iv);T=null}if(hide!==false){sheet.classList.remove('on','go','hot');run.classList.remove('resting')}}
-$('#skip').onclick=()=>{if(T&&T.mode==='hold')say('');stopTimer(true)};
+$('#skip').onclick=()=>{if(T&&T.mode==='hold')say('');if(T&&T.mode==='guide'){tDone();return}stopTimer(true)};
 $('#p15').onclick=()=>{if(!T)return;T.end+=15000;T.dur+=15000;T.lb=-1;if(T.end-Date.now()>10500)T.w=0;sheet.classList.remove('hot');arm()};
 $('#m15').onclick=()=>{if(!T)return;T.end=Math.max(Date.now()+1000,T.end-15000);arm()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(T)tick();if(draft&&!run.hidden)wake()}});

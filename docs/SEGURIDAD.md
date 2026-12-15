@@ -32,9 +32,14 @@ Revisión de los 20 puntos de seguridad antes de publicar (13 de diciembre de 20
 1. **Contraseñas** — Auth → proveedor Email: mínimo 8 caracteres y exigir minúsculas, mayúsculas, números y símbolos. La app ya pide lo mismo al crear la cuenta.
 2. **Registros nuevos** — después de crear tu cuenta, desactivar *Allow new users to sign up*.
 3. **Contraseñas filtradas** — la protección con HaveIBeenPwned solo está en el plan Pro.
+4. **Contraseña actual al cambiarla** — Auth → proveedor Email: exigir la contraseña actual. La app ya la pide y la comprueba; con esto Supabase también la exige.
+5. **Google** — solo se aceptan las URL de regreso de *URL Configuration → Redirect URLs* (`com.entreno.app://login-callback` y la web publicada).
 
 ## WebView de Android
 
 - Solo carga la app desde `assets/`; cualquier otro enlace se abre fuera.
 - Sin acceso a archivos (`setAllowFileAccess(false)`, `setAllowContentAccess(false)`).
 - El puente `window.Android` solo existe en la WebView principal; el visor de videos no lo tiene.
+- `openAuth()` solo abre direcciones que empiezan por `https://qwtayqwnzugomnobgyxw.supabase.co/auth/v1/authorize?`.
+- El regreso de Google (`com.entreno.app://login-callback`) solo acepta un `code` con letras, números y guiones; el código sirve una sola vez y además necesita el `code_verifier` (PKCE) que la app guardó antes de abrir Google, así que otra app que lo intercepte no puede usarlo.
+- `shareImage()` solo acepta imágenes PNG y las comparte desde la caché con `FileProvider` (permiso de lectura temporal).

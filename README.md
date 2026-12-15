@@ -26,16 +26,18 @@
 | Área | Funciones |
 |---|---|
 | **Hoy** | Te dice qué día de la rutina toca, cómo vas en la semana y abre la música del día |
-| **Sesión** | Calentamiento guiado, series con kg y repeticiones, variantes por ejercicio, video de técnica, temporizador de descanso con aviso a los 10 s, cuenta 3-2-1 y voz |
+| **Sesión** | Calentamiento y flexibilidad guiados parte por parte (temporizador y voz), series con kg y repeticiones, variantes por ejercicio, video de técnica, temporizador de descanso con aviso a los 10 s, cuenta 3-2-1 y voz |
 | **Modo gimnasio** | Botones − / + para kg y reps, repetir la serie anterior con un toque y marcar la serie tocando su número |
-| **Sobrecarga progresiva** | Si completas el tope del rango en todas las series, sugiere cuánto peso subir y lo deja precargado |
+| **Sobrecarga progresiva** | Según tu sesión anterior te dice si subir, mantener o bajar el peso, con meta de reps por serie; saltos de peso configurables (Auto, 1, 2, 2,5 o 5 kg) |
+| **Récords personales** | Mayor peso, más reps con ese peso, 1RM estimado y mejores tiempos por ejercicio; aviso en vivo al romper un récord |
 | **Plan** | 4 días (empuje, jalón, pierna, estética + calistenia) con editor de rutinas: nombre, series, objetivo, descanso, tipo y orden |
 | **Constancia** | Racha en semanas, mapa de días entrenados, gráfica por ejercicio o medida, medidas corporales, fotos de progreso (solo en el dispositivo), progresiones de calistenia e historial |
-| **Resumen semanal** | Días cumplidos, sesiones, series, kg y minutos comparados con la semana anterior, récords de la semana |
+| **Calendario** | Los 12 meses con los días entrenados, totales del año, mejor mes y % de semanas con la meta |
+| **Resumen semanal** | Días cumplidos, sesiones, series, kg y minutos comparados con la semana anterior, récords de la semana; se comparte como imagen vertical para historias |
 | **Logros** | 20 logros por constancia, récords, volumen y calistenia, con animación al desbloquearlos |
 | **Música** | Playlists de Spotify por día que se abren con un toque |
-| **Cuenta** | Inicio de sesión con correo, contraseña con mayúsculas, minúsculas, números y símbolos, y sincronización en la nube (Supabase) para usarla en varios dispositivos |
-| **Perfil** | Se abre tocando el logo: apodo, estadísticas, cambiar contraseña (pide la actual), bloqueo con huella, respaldo y cierre de sesión. Login obligatorio y recuperación de contraseña con código por correo |
+| **Cuenta** | Inicio de sesión con correo, contraseña con mayúsculas, minúsculas, números y símbolos, y sincronización en la nube (Supabase) para usarla en varios dispositivos; también Continuar con Google |
+| **Perfil** | Se abre tocando el logo: apodo, foto, estadísticas, cambiar contraseña (pide la actual), bloqueo con huella, respaldo y cierre de sesión. Login obligatorio y recuperación de contraseña con código por correo |
 | **Datos** | Guardado local, respaldo en archivo `.json` para pasar datos entre la web y Android |
 
 ### Solo en Android
