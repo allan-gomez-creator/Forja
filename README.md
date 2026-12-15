@@ -26,7 +26,7 @@
 | Área | Funciones |
 |---|---|
 | **Hoy** | Te dice qué día de la rutina toca, cómo vas en la semana y abre la música del día |
-| **Sesión** | Calentamiento y flexibilidad guiados parte por parte (temporizador y voz), series con kg y repeticiones, variantes por ejercicio, video de técnica, temporizador de descanso con aviso a los 10 s, cuenta 3-2-1 y voz |
+| **Sesión** | Calentamiento y flexibilidad guiados parte por parte (temporizador y voz), series con kg y repeticiones, variantes por ejercicio, video de técnica, temporizador de descanso con aviso a los 10 s, cuenta 3-2-1 y voz; notas por ejercicio; en Android, el descanso se ve en la pantalla bloqueada y avisa al terminar |
 | **Modo gimnasio** | Botones − / + para kg y reps, repetir la serie anterior con un toque y marcar la serie tocando su número |
 | **Sobrecarga progresiva** | Según tu sesión anterior te dice si subir, mantener o bajar el peso, con meta de reps por serie; saltos de peso configurables (Auto, 1, 2, 2,5 o 5 kg) |
 | **Récords personales** | Mayor peso, más reps con ese peso, 1RM estimado y mejores tiempos por ejercicio; aviso en vivo al romper un récord |

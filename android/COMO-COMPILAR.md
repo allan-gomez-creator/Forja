@@ -44,3 +44,14 @@ Con internet carga la fuente Archivo; sin internet usa la fuente del sistema.
 Reemplaza `app/src/main/assets/index.html` por la versión nueva, sube `versionCode` en
 `app/build.gradle` (por ejemplo de 1 a 2) y vuelve a generar el APK. Al instalarlo encima
 no se borran tus datos.
+
+## APK automático (GitHub Actions)
+
+Cada push a `main` que toque `android/` o `web/index.html` compila el APK en GitHub
+(`.github/workflows/android.yml`) y lo publica en **Releases**:
+https://github.com/allan-gomez-creator/Forja/releases/latest
+
+Para que ese APK se instale encima del que ya tienes, GitHub debe firmarlo con tu misma
+llave de depuración. Se guarda una sola vez como secreto `DEBUG_KEYSTORE_B64`
+(Settings → Secrets and variables → Actions). Esta llave sirve para uso personal; para
+publicar en Play Store haría falta una llave de *release*.
