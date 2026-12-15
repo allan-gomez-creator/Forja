@@ -14,6 +14,20 @@ android {
         versionName "1.5"
     }
 
+    // En GitHub Actions se firma con tu llave de depuración (secreto DEBUG_KEYSTORE_B64)
+    // para que el APK se instale encima del que compilas en tu computador.
+    signingConfigs {
+        debug {
+            def ks = System.getenv('FORJA_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
