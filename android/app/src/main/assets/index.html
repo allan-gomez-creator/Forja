@@ -74,6 +74,15 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .cd.on.t{box-shadow:inset 0 0 0 2px var(--ink)}
 .cd.fu{opacity:.35}
 .calh{margin-top:20px}
+.shc{max-width:420px;gap:12px;padding:18px}
+.shc img{width:100%;aspect-ratio:9/16;max-height:58vh;object-fit:contain;border-radius:16px;background:#0e0e0e;display:block}
+.shb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shb .ghost{min-height:48px}
+#s7share.busy{opacity:.55;pointer-events:none}
+.gor{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:6px 0}.gor::before,.gor::after{content:'';flex:1;height:1px;background:var(--line)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:16px;color:var(--ink);transition:transform .2s var(--ease),border-color .2s}
+.gbtn svg{width:22px;height:22px;flex:none}.gbtn:active{transform:scale(.98)}@media(hover:hover){.gbtn:hover{border-color:var(--ink)}}
+.gbtn.busy{opacity:.6;pointer-events:none}
+.gw{display:grid;gap:8px}
 </style>
 </head>
 <body>
@@ -606,6 +615,13 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 @keyframes badgein{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.15) rotate(6deg)}100%{transform:none}}
 .achbb .bdg{width:100%;height:100%}.achc h2{font-size:40px}.achc .cta{margin-top:14px}
 </style>
+<div id="shr" class="nk" hidden role="dialog" aria-label="Imagen de tu semana">
+  <div class="nkc shc">
+    <img id="shrImg" alt="Resumen de tu semana en Forja">
+    <button class="cta" id="shrGo" type="button"><span id="shrGoL">Compartir</span></button>
+    <div class="shb"><button class="ghost" id="shrDl" type="button">Guardar</button><button class="ghost" id="shrX" type="button">Cerrar</button></div>
+  </div>
+</div>
 <div id="cal" class="pane" hidden role="dialog" aria-label="Calendario del año">
   <header class="rh"><button id="calx" aria-label="Cerrar calendario"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Calendario</p></div><span></span></header>
   <div class="s7nav"><button id="calp" aria-label="Año anterior"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><b id="caly" class="d" style="font-size:24px" aria-live="polite"></b><button id="caln" aria-label="Año siguiente"><svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -648,6 +664,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
       <ul id="pwRules" class="pwr" hidden aria-live="polite"></ul>
       <p id="aErr" class="aerr" role="alert"></p>
       <button class="cta" type="submit" id="aGo"><span id="aGoL">Entrar</span></button>
+      <div id="aGW" class="gw" hidden><p class="gor"><span>o</span></p><button type="button" class="gbtn" id="aGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continuar con Google</span></button></div>
     </form>
     <button class="lnk" id="aMode" type="button">¿No tienes cuenta? Crea una</button>
     <button class="lnk" id="aResend" type="button" hidden style="justify-self:center">Reenviar código</button>
@@ -1142,6 +1159,7 @@ $('#rmus').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!$(
 window.onAndroidBack=()=>{
  if(!$('#auth').hidden)return false;
  if(!$('#nick').hidden){$('#nick').hidden=true;return true}
+ if(!$('#shr').hidden){$('#shr').hidden=true;return true}
  if(!$('#cal').hidden){closeCal();return true}
  if(!$('#prof').hidden){closeProf();return true}
  if(!$('#achov').hidden){closeAch();return true}
@@ -1300,6 +1318,58 @@ $('#setx').onclick=closeSet;
 if(HASREM&&AND.testReminder)$('#remTest').onclick=()=>{if(AND.canNotify&&!AND.canNotify()){AND.askNotify();return}AND.testReminder();toast('Notificación enviada: revisa la barra de arriba')};else $('#remTest').hidden=true;
 
 $('#incSel').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if(!b)return;S.inc=+b.dataset.inc;save(true);renderCfg();buzz(10);toast(S.inc?`Cuando toque subir, sumarás ${fmtN(S.inc)} kg`:'Saltos automáticos')});
+/* ---------- compartir la semana como imagen ---------- */
+const LOGO_F='M10.66,5.00L13.86,5.00L10.88,19.00L7.68,19.00ZM10.66,5.00L20.26,5.00L19.60,8.10L10.00,8.10ZM9.46,10.60L16.86,10.60L16.23,13.60L8.83,13.60Z',LOGO_L='M4.13,5.60L8.73,5.60L8.34,7.40L3.74,7.40ZM4.54,11.20L7.54,11.20L7.15,13.00L4.15,13.00ZM4.75,16.80L6.35,16.80L5.96,18.60L4.36,18.60Z';
+let SHR=null;
+async function weekImage(m){
+ try{await Promise.race([Promise.all([document.fonts.load('italic 800 120px Archivo'),document.fonts.load('600 40px Archivo'),document.fonts.load('800 40px Archivo')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const ACC='#dc3019',BG='#0e0e0e',INK='#f4f2ee',MUTE='#8f8a83',LINE='#2b2927',X=84,R=W-84,SX=0.74;let CND=false;
+ const fnt=(px,w,cond,it,ls)=>{CND=!!cond;g.font=`${it?'italic ':''}${w} ${px}px Archivo, system-ui, sans-serif`;try{g.letterSpacing=(ls||0)+'px'}catch(e){}};
+ const tw=t=>g.measureText(String(t)).width*(CND?SX:1);
+ const fit=(t,max)=>{t=String(t);if(tw(t)<=max)return t;while(t.length>1&&tw(t+'…')>max)t=t.slice(0,-1);return t+'…'};
+ const tx=(t,x,y,col)=>{if(col)g.fillStyle=col;if(CND){g.save();g.scale(SX,1);g.fillText(String(t),x/SX,y);g.restore()}else g.fillText(String(t),x,y)};
+ const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
+ g.fillStyle=BG;g.fillRect(0,0,W,H);
+ g.save();g.strokeStyle='#1b1a19';g.lineWidth=4;for(let i=0;i<16;i++){g.beginPath();g.moveTo(520+i*62,-10);g.lineTo(300+i*62,700);g.stroke()}g.restore();
+ const end=addD(m,6),st=weekStats(m),pr=prEvents().filter(e=>e.date>=ymd(m)&&e.date<=ymd(end)),ds=new Set(st.L.map(s=>s.date)),sk=streaks(),nick=dispName();
+ g.textBaseline='alphabetic';g.textAlign='left';
+ g.fillStyle=ACC;rr(X,112,124,124,32);g.fill();
+ g.save();g.translate(X+62,174);g.scale(4.4,4.4);g.translate(-12,-12);g.fillStyle='#fff';g.fill(new Path2D(LOGO_F));g.fill(new Path2D(LOGO_L));g.restore();
+ fnt(112,800,1,1);tx('Forja',X+154,210,INK);
+ fnt(30,800,0,0,7);tx('RESUMEN SEMANAL',X,372,ACC);
+ fnt(104,800,1,1);tx(fit(`${m.getDate()} ${MES[m.getMonth()].slice(0,3)} – ${end.getDate()} ${MES[end.getMonth()].slice(0,3)} ${end.getFullYear()}`,R-X),X,476,INK);
+ fnt(640,800,1,1);const big=String(st.days);tx(big,X-14,1010,ACC);const bw=tw(big);
+ fnt(240,800,1,1);tx('/'+S.goal,X-14+bw+10,1010,MUTE);
+ fnt(40,600,0,0);tx(st.days===1?'día entrenado':'días entrenados',X,1074,MUTE);
+ const ok=st.days>=S.goal,miss=Math.max(0,S.goal-st.days);fnt(46,800,0,0);tx(ok?'Meta cumplida':`${miss===1?'Faltó 1 día':'Faltaron '+miss+' días'} para la meta`,X,1140,ok?ACC:INK);
+ const step=(R-X)/7,cy=1252;fnt(36,800,0,0);g.textAlign='center';g.textBaseline='middle';
+ WD.forEach((w,i)=>{const cx=X+step*i+step/2,on=ds.has(ymd(addD(m,i)));g.beginPath();g.arc(cx,cy,48,0,Math.PI*2);if(on){g.fillStyle=ACC;g.fill()}else{g.strokeStyle=LINE;g.lineWidth=4;g.stroke()}tx(w,cx,cy+2,on?'#fff':MUTE)});
+ g.textAlign='left';g.textBaseline='alphabetic';
+ const cells=[[st.ses,st.ses===1?'sesión':'sesiones'],[st.sets,'series'],[st.kg,'kg movidos'],[st.min,'minutos']],cw=(R-X)/2;
+ cells.forEach(([v,l],i)=>{const x=X+(i%2)*(cw+10),y=1450+Math.floor(i/2)*196;fnt(150,800,1,1);tx(fit(v.toLocaleString('es-CO'),cw-24),x,y,INK);fnt(36,600,0,0);tx(l,x,y+52,MUTE)});
+ g.fillStyle=LINE;g.fillRect(X,1712,R-X,3);
+ if(pr.length){const p0=pr[pr.length-1];fnt(30,800,0,0,6);tx(pr.length===1?'RÉCORD':pr.length+' RÉCORDS',X,1774,ACC);fnt(40,700,0,0);tx(fit(`${p0.n}: ${p0.txt.split(' · ')[0]}`,R-X),X,1830,INK)}
+ else{fnt(30,800,0,0,6);tx('RACHA',X,1774,ACC);fnt(40,700,0,0);tx(fit(sk.cur?`${sk.cur} ${sk.cur===1?'semana seguida':'semanas seguidas'} cumpliendo la meta`:'A construir la racha',R-X),X,1830,INK)}
+ if(nick){fnt(34,600,0,0);g.textAlign='right';tx(fit(nick,420),R,1884,MUTE);g.textAlign='left'}
+ return c}
+async function shareWeek(){const b=$('#s7share');if(!b||b.classList.contains('busy'))return;b.classList.add('busy');
+ try{const c=await weekImage(W7),blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('png');
+  if(SHR&&SHR.url)URL.revokeObjectURL(SHR.url);const name=`forja-semana-${ymd(W7)}.png`;SHR={c,blob,url:URL.createObjectURL(blob),name,file:null};
+  try{SHR.file=new File([blob],name,{type:'image/png'})}catch(e){}
+  const canNative=!!(AND&&AND.shareImage)||!!(SHR.file&&navigator.canShare&&navigator.canShare({files:[SHR.file]}));
+  $('#shrGo').hidden=!canNative;$('#shrDl').textContent=canNative?'Guardar':'Descargar';$('#shrImg').src=SHR.url;$('#shr').hidden=false;buzz(12)}
+ catch(e){toast('No se pudo crear la imagen')}finally{b.classList.remove('busy')}}
+async function saveShr(){if(!SHR)return;
+ if(DLN){try{await DLN.save({filename:SHR.name,data:SHR.blob});toast('Imagen guardada')}catch(e){const c=e&&e.code;if(c==='declined')return;if(c==='rate_limited'){toast('Espera un momento e intenta de nuevo');return}toast('Aquí no se puede guardar la imagen')}return}
+ if(AND&&AND.shareImage){AND.shareImage(SHR.c.toDataURL('image/png'),'');return}
+ const a=document.createElement('a');a.href=SHR.url;a.download=SHR.name;document.body.appendChild(a);a.click();a.remove();toast('Imagen descargada')}
+$('#s7b').addEventListener('click',e=>{if(e.target.closest('#s7share'))shareWeek()});
+$('#shrGo').onclick=async()=>{if(!SHR)return;
+ if(AND&&AND.shareImage){AND.shareImage(SHR.c.toDataURL('image/png'),'Mi semana en Forja');return}
+ try{await navigator.share({files:[SHR.file],title:'Mi semana en Forja'})}catch(e){if(e&&e.name==='AbortError')return;saveShr()}};
+$('#shrDl').onclick=saveShr;
+$('#shrX').onclick=()=>{$('#shr').hidden=true};
 /* ---------- calendario del año ---------- */
 let CALY=new Date().getFullYear();
 function renderCal(){
@@ -1372,6 +1442,7 @@ function renderWeek(){
  const pr=prEvents().filter(e=>e.date>=ymd(m)&&e.date<=ymd(end));
  $('#s7b').innerHTML=`<div class="s7h"><b class="d s7big">${st.days}<small>/${S.goal}</small></b><div><p class="s7v${st.days>=S.goal?' ok':''}">${verdict}</p><div class="s7d">${WD.map((w,i)=>`<span class="${ds.has(ymd(addD(m,i)))?'on':''}" style="--i:${i}">${w}</span>`).join('')}</div></div></div>
  <div class="s7g">${[[st.ses,'sesiones',pv.ses,''],[st.sets,'series',pv.sets,''],[st.kg,'kg movidos',pv.kg,' kg'],[st.min,'minutos entrenando',pv.min,' min']].map(([v,l,p,u])=>`<div><b class="d">${v.toLocaleString('es-CO')}</b><span>${l}</span>${delta(v,p,u)}</div>`).join('')}</div>
+ ${st.ses?`<button class="wsl" id="s7share" style="margin:0 0 6px"><span>Compartir mi semana como imagen</span><svg viewBox="0 0 24 24" class="ic"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>`:''}
  <h3 class="gh">Récords</h3>${pr.length?`<ul class="s7l">${pr.map(e=>`<li><b>${esc(e.n)}</b><span>${esc(e.txt)}</span></li>`).join('')}</ul>`:'<p class="mute sm">Sin récords esta semana. Aparecen cuando superas tu mejor marca en un ejercicio.</p>'}
  <h3 class="gh">Sesiones</h3>${st.L.length?`<ul class="s7l">${st.L.map(s=>{const d=pd(s.date);return `<li><b>${WDL[d.getDay()]} ${d.getDate()} · Día ${s.day}</b><span>${esc(DAYS[s.day]?DAYS[s.day].t:'')} · ${Math.round((s.dur||0)/60)} min · ${sSets(s)} series${s.feel?' · '+esc(FEEL[s.feel-1]):''}</span></li>`}).join('')}</ul>`:'<p class="mute sm">No hay sesiones guardadas esta semana.</p>'}`;
 }
@@ -1451,15 +1522,36 @@ const MODES={
 const rulesHTML=v=>PWR.map(([r,t])=>`<li class="${r.test(v)?'ok':''}">${t}</li>`).join('');
 const pwOk=v=>PWR.every(([r])=>r.test(v));
 function pwCheck(){const v=$('#aPass').value;$('#pwRules').innerHTML=rulesHTML(v);return pwOk(v)}
-function setMode(m){AMODE=m;const c=MODES[m];$('#authSub').textContent=c.sub;$('#aGoL').textContent=c.go;$('#aMode').textContent=c.alt;
+function setMode(m){AMODE=m;const c=MODES[m];$('#aGW').hidden=!(GOK&&(m==='in'||m==='up'));$('#authSub').textContent=c.sub;$('#aGoL').textContent=c.go;$('#aMode').textContent=c.alt;
  $('#aPassL').hidden=$('#aPassW').hidden=!c.pass;$('#aPassL').textContent=c.pl||'Contraseña';$('#aCodeW').hidden=!c.code;$('#aForgot').hidden=!c.forgot;$('#aResend').hidden=m!=='code';$('#pwRules').hidden=!c.rules;
  $('#aEmail').readOnly=m==='code';$('#aPass').setAttribute('autocomplete',m==='in'?'current-password':'new-password');if(m!=='in')$('#aPass').value='';$('#aErr').textContent='';pwCheck()}
-function openAuth(){if(!CLOUD_OK)return;$('#authLogo').innerHTML=$('.brand .logo').innerHTML;setMode('in');$('#auth').hidden=false;setTimeout(()=>$('#aEmail').focus(),350)}
+const PKK='forja.pkce',OAUTH_APP='com.entreno.app://login-callback';
+const CANG=CLOUD_OK&&(AND?!!AND.openAuth:/^https?:$/.test(location.protocol));
+let GOK=null;
+async function googleOn(){if(!CANG)return false;if(GOK!==null)return GOK;try{const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}});const j=await r.json();GOK=!!(j&&j.external&&j.external.google)}catch(e){return false}return GOK}
+const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function googleLogin(){const b=$('#aGoogle');if(b.classList.contains('busy'))return;b.classList.add('busy');$('#aErr').textContent='';
+ try{const r=new Uint8Array(32);crypto.getRandomValues(r);const v=b64u(r),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  const back=AND?OAUTH_APP:location.origin+location.pathname;localStorage.setItem(PKK,JSON.stringify({v,t:Date.now()}));
+  const url=`${SB_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(back)}&code_challenge=${ch}&code_challenge_method=s256`;
+  if(AND){AND.openAuth(url);setTimeout(()=>b.classList.remove('busy'),2500)}else location.assign(url)}
+ catch(e){b.classList.remove('busy');$('#aErr').textContent='No se pudo abrir Google'}}
+async function finishOAuth(code){let st=null;try{st=JSON.parse(localStorage.getItem(PKK)||'null')}catch(e){}try{localStorage.removeItem(PKK)}catch(e){}
+ if(!$('#auth').hidden||!AUTH)openAuth();$('#aGoogle').classList.add('busy');
+ if(!st||!st.v||Date.now()-st.t>15*60000){$('#aGoogle').classList.remove('busy');$('#aErr').textContent='El inicio con Google venció: intenta de nuevo';return}
+ try{const j=await sbAuth('token?grant_type=pkce',{auth_code:code,code_verifier:st.v});if(!setSession(j))throw new Error('No se pudo iniciar sesión');await afterLogin()}
+ catch(e){$('#aErr').textContent=aerr(e.message||String(e))}finally{$('#aGoogle').classList.remove('busy')}}
+window.onOAuthCode=c=>{if(typeof c==='string'&&/^[\w-]{8,200}$/.test(c))finishOAuth(c)};
+window.onOAuthError=m=>{openAuth();$('#aGoogle').classList.remove('busy');$('#aErr').textContent=/cancel|denied/i.test(String(m))?'Cancelaste el inicio con Google':'No se pudo entrar con Google: '+String(m||'').slice(0,120)};
+function oauthReturn(){const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),code=q.get('code'),err=q.get('error_description')||h.get('error_description');
+ if(code||err){try{history.replaceState(null,'',location.pathname)}catch(e){}}return{code,err}}
+function openAuth(){if(!CLOUD_OK)return;$('#authLogo').innerHTML=$('.brand .logo').innerHTML;setMode('in');$('#auth').hidden=false;googleOn().then(ok=>{if(ok&&(AMODE==='in'||AMODE==='up'))$('#aGW').hidden=false});setTimeout(()=>$('#aEmail').focus(),350)}
 function closeAuth(){$('#auth').hidden=true}
 $('#aMode').onclick=()=>setMode(AMODE==='in'?'up':'in');
 $('#aForgot').onclick=()=>setMode('forgot');
+$('#aGoogle').onclick=googleLogin;
 $('#aEye').onclick=()=>{const p=$('#aPass'),v=p.type==='password';p.type=v?'text':'password';$('#aEye').setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')};
-const AERR=[[/current_password_invalid/,'La contraseña actual no es correcta'],[/current_password_required/,'Escribe tu contraseña actual'],[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/signups? not allowed|signup_disabled/i,'Los registros nuevos están cerrados'],[/different from the old|same_password/i,'La contraseña nueva debe ser distinta a la anterior'],[/token has expired|otp_expired|invalid.*(token|otp)|otp.*invalid/i,'El código no es válido o ya venció: pide uno nuevo'],[/reauthentication/i,'Por seguridad, cierra sesión y vuelve a entrar antes de cambiarla'],[/password should be|weak_password|should contain/i,'La contraseña no cumple las reglas de seguridad'],[/rate limit|too many|over_email_send_rate_limit|for security purposes/i,'Demasiados intentos: espera un momento e intenta de nuevo'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
+const AERR=[[/flow_state|invalid flow|code verifier|bad_code_verifier/i,'El inicio con Google venció: intenta de nuevo'],[/provider is not enabled|unsupported provider/i,'Google aún no está activado en el servidor'],[/current_password_invalid/,'La contraseña actual no es correcta'],[/current_password_required/,'Escribe tu contraseña actual'],[/invalid login credentials|invalid_credentials/i,'Correo o contraseña incorrectos'],[/email not confirmed|email_not_confirmed/i,'Confirma tu correo: revisa la bandeja de entrada y el spam'],[/already registered|already exists|user_already_exists/i,'Ese correo ya tiene cuenta: inicia sesión'],[/signups? not allowed|signup_disabled/i,'Los registros nuevos están cerrados'],[/different from the old|same_password/i,'La contraseña nueva debe ser distinta a la anterior'],[/token has expired|otp_expired|invalid.*(token|otp)|otp.*invalid/i,'El código no es válido o ya venció: pide uno nuevo'],[/reauthentication/i,'Por seguridad, cierra sesión y vuelve a entrar antes de cambiarla'],[/password should be|weak_password|should contain/i,'La contraseña no cumple las reglas de seguridad'],[/rate limit|too many|over_email_send_rate_limit|for security purposes/i,'Demasiados intentos: espera un momento e intenta de nuevo'],[/failed to fetch|network|load failed/i,'Sin conexión a internet']];
 const PWR=[[/^.{8,}$/,'8 caracteres o más'],[/[a-z]/,'Una minúscula'],[/[A-Z]/,'Una mayúscula'],[/[0-9]/,'Un número'],[/[!@#$%^&*()_+\-=\[\]{};'\\:"|<>?,.\/`~]/,'Un símbolo: ! @ # $ % & * ?']];
 $('#aPass').addEventListener('input',()=>{if(MODES[AMODE].rules)pwCheck()});
 const aerr=m=>{for(const [r,t] of AERR)if(r.test(m))return t;return m};
@@ -1554,7 +1646,10 @@ if(HASLOCK){
 window.claude?.hot?.snapshot?.(()=>({draft}));
 function boot(data){if(!draft&&data&&data.draft&&DAYS[data.draft.day])draft=data.draft;renderPlan();renderHoy(true);renderProg(false);renderMus();renderPhotos();renderRem();syncRem();
  renderHead();
- if(CLOUD_OK){renderAcct();if(AUTH){if(!S.owner){S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false}setTimeout(async()=>{await cloudSync();askNick()},400)}else openAuth()}else setTimeout(askNick,900)}
+ const OA=CLOUD_OK&&!AND?oauthReturn():{};
+ if(CLOUD_OK&&OA.code){renderAcct();finishOAuth(OA.code)}
+ else if(CLOUD_OK&&OA.err&&!AUTH){renderAcct();window.onOAuthError(OA.err)}
+ else if(CLOUD_OK){renderAcct();if(AUTH){if(!S.owner){S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false}setTimeout(async()=>{await cloudSync();askNick()},400)}else openAuth()}else setTimeout(askNick,900)}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

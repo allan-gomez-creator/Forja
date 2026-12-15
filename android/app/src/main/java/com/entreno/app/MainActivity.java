@@ -43,6 +43,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -53,6 +54,8 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.Locale;
 
 /**
@@ -82,6 +85,13 @@ public class MainActivity extends AppCompatActivity {
     private long hiddenAt = 0L;
     private BiometricPrompt bio;
     private boolean enablingMode = false;
+
+    // Inicio de sesión con Google: el navegador vuelve a la app con com.entreno.app://login-callback?code=...
+    private static final String AUTH_SCHEME = "com.entreno.app";
+    private static final String AUTH_HOST = "login-callback";
+    private static final String AUTH_START = "https://qwtayqwnzugomnobgyxw.supabase.co/auth/v1/authorize?";
+    private boolean pageReady = false;
+    private String pendingJs = null;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -177,6 +187,13 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                pageReady = true;
+                runPendingJs();
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (HOST.equals(u.getHost())) return false;
@@ -226,6 +243,40 @@ public class MainActivity extends AppCompatActivity {
         } else {
             web.loadUrl(START_URL);
         }
+        handleAuthIntent(getIntent());
+    }
+
+    // ---------- Volver de Google ----------
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAuthIntent(intent);
+    }
+
+    private void handleAuthIntent(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri data = intent.getData();
+        if (data == null || !AUTH_SCHEME.equals(data.getScheme()) || !AUTH_HOST.equals(data.getHost())) return;
+        intent.setData(null);
+        String code = data.getQueryParameter("code");
+        String err = data.getQueryParameter("error_description");
+        String frag = data.getFragment();
+        if (err == null && frag != null) err = Uri.parse("x://x?" + frag).getQueryParameter("error_description");
+        if (code != null && code.matches("[A-Za-z0-9-]{8,200}")) {
+            pendingJs = "window.onOAuthCode&&window.onOAuthCode('" + code + "')";
+        } else {
+            pendingJs = "window.onOAuthError&&window.onOAuthError(" + JSONObject.quote(err == null ? "sin respuesta" : err) + ")";
+        }
+        runPendingJs();
+    }
+
+    private void runPendingJs() {
+        if (!pageReady || pendingJs == null || web == null) return;
+        String js = pendingJs;
+        pendingJs = null;
+        web.evaluateJavascript(js, null);
     }
 
     // ---------- Bloqueo ----------
@@ -412,6 +463,46 @@ public class MainActivity extends AppCompatActivity {
                 i.putExtra(Intent.EXTRA_SUBJECT, "Respaldo de Forja");
                 i.putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(i, "Guardar respaldo"));
+            });
+        }
+
+        /** Abre el inicio de sesión de Google en el navegador (Google no permite hacerlo dentro de un WebView). */
+        @JavascriptInterface
+        public void openAuth(String url) {
+            if (url == null || !url.startsWith(AUTH_START)) return;
+            runOnUiThread(() -> openExternal(Uri.parse(url)));
+        }
+
+        /** Comparte una imagen PNG (data URL) con el menú de compartir de Android. */
+        @JavascriptInterface
+        public void shareImage(String dataUrl, String text) {
+            final String prefix = "data:image/png;base64,";
+            if (dataUrl == null || !dataUrl.startsWith(prefix) || dataUrl.length() > 20_000_000) return;
+            final byte[] bytes;
+            try {
+                bytes = android.util.Base64.decode(dataUrl.substring(prefix.length()), android.util.Base64.DEFAULT);
+            } catch (IllegalArgumentException e) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    File dir = new File(getCacheDir(), "share");
+                    if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("cache");
+                    File f = new File(dir, "forja-semana.png");
+                    try (FileOutputStream out = new FileOutputStream(f)) {
+                        out.write(bytes);
+                    }
+                    Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("image/png");
+                    send.putExtra(Intent.EXTRA_STREAM, uri);
+                    if (text != null && !text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
+                    send.setClipData(ClipData.newRawUri("", uri));
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(send, "Compartir mi semana"));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "No se pudo compartir la imagen", Toast.LENGTH_SHORT).show();
+                }
             });
         }
 
