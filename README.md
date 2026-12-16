@@ -4,7 +4,7 @@
 
 <h1 align="center">Forja</h1>
 
-<p align="center"><a href="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml"><img src="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml/badge.svg" alt="APK de Android"></a><br><a href="https://github.com/allan-gomez-creator/Forja/releases/latest"><b>Descargar el APK más reciente</b></a></p>
+<p align="center"><a href="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml"><img src="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml/badge.svg" alt="APK de Android"></a> <a href="https://github.com/allan-gomez-creator/Forja/actions/workflows/pruebas.yml"><img src="https://github.com/allan-gomez-creator/Forja/actions/workflows/pruebas.yml/badge.svg" alt="Pruebas"></a><br><a href="https://github.com/allan-gomez-creator/Forja/releases/latest"><b>Descargar el APK más reciente</b></a></p>
 
 <p align="center">
   App personal de entrenamiento para gimnasio y calistenia, pensada para ser constante.<br>
@@ -125,3 +125,15 @@ Más detalle en [`android/COMO-COMPILAR.md`](android/COMO-COMPILAR.md).
 ## Autor
 
 **Allan Samuel Gómez Pérez** · Bogotá, Colombia · [@allan-gomez-creator](https://github.com/allan-gomez-creator)
+
+## Pruebas automáticas
+
+En `tests/` hay pruebas con Playwright que abren la app en un celular simulado y revisan el login,
+las reglas de contraseña, los récords, las notas, el apodo y la pestaña Constancia, con Supabase simulado.
+Corren solas en GitHub en cada push (`.github/workflows/pruebas.yml`). Para correrlas en tu computador:
+
+```
+npm ci
+npx playwright install chromium
+npx playwright test
+```

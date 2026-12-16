@@ -1,0 +1,11 @@
+{
+  "name": "forja",
+  "private": true,
+  "description": "Pruebas automáticas de la app web de Forja",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

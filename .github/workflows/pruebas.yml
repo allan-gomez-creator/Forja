@@ -1,0 +1,33 @@
+# Corre las pruebas de la app web en cada push y pull request.
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "tests/**", "package*.json", "playwright.config.js", ".github/workflows/pruebas.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - name: Informe si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-pruebas
+          path: playwright-report/
+          retention-days: 14
