@@ -110,6 +110,11 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .dload b{font-size:17px}.dload.on{background:color-mix(in srgb,var(--acc) 12%,var(--soft))}.dload.on b{color:var(--acc)}
 .dload .lnk{justify-self:start;min-height:36px;padding:0}
 .dlb{display:flex;gap:14px;align-items:center;margin-top:4px}.dlb .ghost{min-height:44px;padding:0 16px}
+.ssc{display:flex;gap:8px;align-items:center;margin:2px 0 10px;color:var(--acc);font-weight:700;font-size:14px}
+.ssc svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ee label.ess{display:flex;flex-direction:row;gap:12px;align-items:center;margin-top:14px;font-weight:600;cursor:pointer;text-align:left}
+.ee label.ess input{width:24px;height:24px;min-height:0;padding:0;margin:0;border:0;accent-color:var(--acc);flex:none;box-shadow:none}
+.ess small{display:block;font-weight:400;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -776,7 +781,7 @@ let draft=null;
 try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&typeof j==='object')Object.assign(S,j)}catch(e){}
 try{draft=JSON.parse(localStorage.getItem(K+'.d')||'null')}catch(e){}
 if(!S.plan||typeof S.plan!=='object'||Array.isArray(S.plan))S.plan={};if(!Array.isArray(S.meas))S.meas=[];
-function cleanEx(k){if(!k||typeof k!=='object')return null;const n=String(k.n||'').trim().slice(0,40);if(!n)return null;const o=(Array.isArray(k.o)?k.o:[]).map(x=>String(x).trim().slice(0,40)).filter(Boolean).slice(0,6);const h=k.h?Math.max(5,Math.min(600,parseInt(k.h)||20)):0;const x={n,o:o.length?o:['Normal'],s:Math.max(1,Math.min(8,parseInt(k.s)||3)),r:String(k.r||'').slice(0,24),rest:Math.max(15,Math.min(600,parseInt(k.rest)||90))};if(h)x.h=h;if(k.kg&&!h)x.kg=1;for(const f of ['tip','tg','ph'])if(k[f])x[f]=String(k[f]).slice(0,160);return x}
+function cleanEx(k){if(!k||typeof k!=='object')return null;const n=String(k.n||'').trim().slice(0,40);if(!n)return null;const o=(Array.isArray(k.o)?k.o:[]).map(x=>String(x).trim().slice(0,40)).filter(Boolean).slice(0,6);const h=k.h?Math.max(5,Math.min(600,parseInt(k.h)||20)):0;const x={n,o:o.length?o:['Normal'],s:Math.max(1,Math.min(8,parseInt(k.s)||3)),r:String(k.r||'').slice(0,24),rest:Math.max(15,Math.min(600,parseInt(k.rest)||90))};if(h)x.h=h;if(k.kg&&!h)x.kg=1;if(k.ss)x.ss=1;for(const f of ['tip','tg','ph'])if(k[f])x[f]=String(k[f]).slice(0,160);return x}
 function applyPlan(){for(const d of [1,2,3,4]){const P=Array.isArray(S.plan[d])?S.plan[d].map(cleanEx).filter(Boolean):null;DAYS[d].ex=(P&&P.length?P:BASE[d].ex).map(e=>({...e,o:[...e.o]}))}}
 applyPlan();
 if(draft&&(!DAYS[draft.day]||!Array.isArray(draft.ex)||draft.ex.length!==DAYS[draft.day].ex.length))draft=null;
@@ -1025,7 +1030,7 @@ function exCard(j,bi,n){
  const D=DAYS[draft.day],e=D.ex[j],x=draft.ex[j],ls=lastSes(draft.day,j),lp=ls&&ls.x,sg=suggDL(e,lp,ls&&ls.s.feel);
  let lt=e.h?'Primera vez: aguanta con buena postura, sin llegar al límite.':'Primera vez: busca una carga que te deje 2–3 repeticiones en reserva.';
  if(lp&&lp.sets.length){if(e.h)lt='Última vez: '+lp.sets.map(s=>(s.t||'–')+' s').join(' · ');else{const kg=lp.sets.map(s=>s.kg).filter(Boolean);lt='Última vez: '+(kg.length?kg.at(-1)+' kg, ':'')+lp.sets.map(s=>s.r||'–').join(' · ')+' reps'}}
- return `<article class="card" data-b="${bi}"><p class="kick">Ejercicio ${j+1} de ${n}</p><h2 class="d">${esc(e.n)}</h2>
+ return `<article class="card" data-b="${bi}"><p class="kick">Ejercicio ${j+1} de ${n}</p><h2 class="d">${esc(e.n)}</h2>${e.ss&&D.ex[j+1]?`<p class="ssc">${LINKI}Superserie con ${esc(D.ex[j+1].n)}: sin descanso entre los dos</p>`:j>0&&D.ex[j-1].ss?`<p class="ssc">${LINKI}Superserie con ${esc(D.ex[j-1].n)}: descansa después de este</p>`:''}
  ${e.o.length>1?`<div class="opts" role="group" aria-label="Variante">${e.o.map((o,k)=>`<button class="op${k===x.o?' on':''}" data-op="${k}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`:`<p class="one">${esc(e.o[0])}</p>`}
  <div class="tgt"><b class="d">${esc(e.tg||`${x.sets.length} × ${e.r}`)}</b><span>Descanso ${fmt(e.rest)}</span></div>
  ${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}<a class="tec" id="tec-${j}" href="${esc(yt(e,x.o))}" target="_blank" rel="noopener">${PLAY}<span>Ver técnica</span></a>${sg?`<p class="up ${sg.c}"><b>${esc(sg.t)}</b>${esc(sg.txt)}</p>`:''}<p class="last">${esc(lt)}</p><div class="exn" data-nj="${j}">${noteHTML(j)}</div>
@@ -1109,11 +1114,14 @@ function setOk(li,j,k,on){
  const x=draft.ex[j],ex=DAYS[draft.day].ex[j];x.sets[k].ok=on?1:0;li.classList.toggle('ok',on);saveDraft();nav();placeGP(j);
  if(!on)return;buzz(25);SFX.set();
  const all=x.sets.every(s=>s.ok),D=DAYS[draft.day];
+ if(ex.ss&&D.ex[j+1]&&draft.ex[j+1].sets.some(s=>!s.ok)){stopTimer(true);prCheck(j,k);const b=D.ex[j+1];toast(`Superserie: ahora ${b.n}`);setTimeout(()=>say(`Ahora ${b.n}`),250);setTimeout(()=>{if(draft&&draft.i===j+1)go(j+2)},450);return}
+ if(j>0&&D.ex[j-1].ss){const a=draft.ex[j-1],ka=a.sets.findIndex(s=>!s.ok);if(ka>=0){timer('rest',ex.rest,'Descanso',`Siguiente: ${D.ex[j-1].n} · serie ${ka+1}`,null);prCheck(j,k);setTimeout(()=>{if(draft&&draft.i===j+1)go(j)},750);return}}
  const nt=all?(D.ex[j+1]?`Siguiente: ${D.ex[j+1].n}`:'Siguiente: flexibilidad final'):`Siguiente: serie ${x.sets.findIndex(s=>!s.ok)+1} de ${ex.n.toLowerCase()}`;
  timer('rest',ex.rest,'Descanso',nt,null);prCheck(j,k);
  if(all)setTimeout(()=>{if(draft&&draft.i===j+1)go(j+2)},750);
 }
 
+const LINKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>';
 /* ---------- notas por ejercicio ---------- */
 const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>';
 const noteOf=n=>{const v=S.notes&&S.notes[n];return typeof v==='string'?v:''};
@@ -1357,10 +1365,11 @@ function edRender(){
  <label for="eo-${i}">Variantes <small>separadas por coma</small></label><input class="eeo" id="eo-${i}" value="${esc(e.o.join(', '))}" placeholder="Máquina, Mancuernas">
  <div class="eeg"><label>Series<input class="ees" id="es-${i}" inputmode="numeric" value="${e.s}"></label><label>Objetivo<input class="eer" id="er-${i}" value="${esc(e.r)}" placeholder="${e.h?'20–40 s':'8–12'}"></label>
  <label>Descanso<select class="eet" id="et-${i}">${[...new Set(RESTS.concat([e.rest]))].sort((a,b)=>a-b).map(v=>`<option value="${v}"${v===e.rest?' selected':''}>${fmt(v)}</option>`).join('')}</select></label>
- <label>Tipo<select class="eek" id="ek-${i}">${[['kg','Con peso'],['bw','Peso corporal'],['h','Por tiempo']].map(([v,l])=>`<option value="${v}"${kindOf(e)===v?' selected':''}>${l}</option>`).join('')}</select></label></div></div>`).join('')+'<button type="button" class="add" id="eadd">Añadir ejercicio</button>';
+ <label>Tipo<select class="eek" id="ek-${i}">${[['kg','Con peso'],['bw','Peso corporal'],['h','Por tiempo']].map(([v,l])=>`<option value="${v}"${kindOf(e)===v?' selected':''}>${l}</option>`).join('')}</select></label></div>${i<ED.ex.length-1?`<label class="ess"><input type="checkbox" class="eess"${e.ss?' checked':''}><span>Superserie con el siguiente <small>sin descanso entre los dos</small></span></label>`:''}</div>`).join('')+'<button type="button" class="add" id="eadd">Añadir ejercicio</button>';
 }
 function edRead(){$$('#edb .ee').forEach(el=>{const e=ED.ex[+el.dataset.i];if(!e)return;const nn=$('.een',el).value.trim(),ns=parseInt($('.ees',el).value)||3,r=$('.eer',el).value.trim(),k=$('.eek',el).value;
  if(nn!==e.n)delete e.tip;if(nn!==e.n||ns!==e.s||r!==e.r){delete e.tg;delete e.ph}
+ {const sc=$('.eess',el);if(sc&&sc.checked)e.ss=1;else delete e.ss}
  e.n=nn;e.o=$('.eeo',el).value.split(',').map(x=>x.trim()).filter(Boolean);e.s=ns;e.r=r;e.rest=+$('.eet',el).value;
  if(k==='h'){e.h=parseInt(r)||e.h||20;delete e.kg;if(r&&!/s$/i.test(r))e.r=r+' s'}else{delete e.h;if(k==='kg')e.kg=1;else delete e.kg}})}
 $('#edb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ED)return;
