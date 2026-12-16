@@ -40,6 +40,8 @@
 | **Música** | Playlists de Spotify por día que se abren con un toque |
 | **Cuenta** | Inicio de sesión con correo, contraseña con mayúsculas, minúsculas, números y símbolos, y sincronización en la nube (Supabase) para usarla en varios dispositivos; también Continuar con Google |
 | **Perfil** | Se abre tocando el logo: apodo, foto, estadísticas, cambiar contraseña (pide la actual), bloqueo con huella, respaldo y cierre de sesión. Login obligatorio y recuperación de contraseña con código por correo |
+| **Rutinas por persona** | Cada cuenta elige su rutina: *Fuerza y calistenia* o *Glúteo y cuerpo completo* (para empezar). Nombres de días, orden, descansos, calentamiento y consejos cambian según la rutina |
+| **Bienvenida** | Cuenta nueva: confirma el correo con un código, elige apodo, rutina y meta semanal, y hace un recorrido guiado por la app y por su primera sesión. Preguntas frecuentes en el perfil |
 | **Datos** | Guardado local, respaldo en archivo `.json` para pasar datos entre la web y Android |
 
 ### Solo en Android

@@ -83,3 +83,34 @@ test('Constancia: récords, calendario y resumen semanal sin errores', async ({ 
   await expect(page.locator('#s7b .mus li')).toHaveCount(10);
   expect(errors).toEqual([]);
 });
+
+test('cuenta nueva: confirma con código, bienvenida y elige rutina', async ({ page }) => {
+  await page.route('https://qwtayqwnzugomnobgyxw.supabase.co/**', async (route, req) => {
+    const u = req.url();
+    if (u.endsWith('/auth/v1/signup')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"id":"u-nueva"}' });
+    if (u.endsWith('/auth/v1/verify')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ access_token: 'AT', refresh_token: 'RT', expires_in: 3600, user: { id: 'u-nueva', email: 'nueva@forja.app' } }) });
+    if (u.includes('/rest/v1/forja_data') && req.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"external":{"google":false}}' });
+  });
+  const errors = await openApp(page, { loggedIn: false, data: null });
+  await page.click('#aMode');
+  await page.fill('#aEmail', 'nueva@forja.app');
+  await page.fill('#aPass', 'Nueva#2026');
+  await page.click('#aGo');
+  await expect(page.locator('#aGoL')).toHaveText('Confirmar cuenta');
+  await page.fill('#aCode', '123456');
+  await page.click('#aGo');
+  await expect(page.locator('#onb')).toBeVisible();
+  await page.click('#onbGo');
+  await page.fill('#onbName', 'Valen');
+  await page.click('#onbGo');
+  await page.click('[data-rt="gluteo"]');
+  await page.click('#onbGo');
+  await page.click('#onbGo');
+  await expect(page.locator('#onbT')).toContainText('Valen');
+  await page.click('#onbBack'); // "Ahora no": sin recorrido
+  await expect(page.locator('#onb')).toBeHidden();
+  await expect(page.locator('#hname')).toHaveText('Pierna y glúteo');
+  await expect(page.locator('#hi')).toHaveText('Hola, Valen');
+  expect(errors).toEqual([]);
+});

@@ -12,6 +12,7 @@ function demo() {
   const mv = s => { const t = new Date(Date.parse(s + 'T00:00:00Z') + shift * 864e5); return t.toISOString().slice(0, 10); };
   for (const s of d.sessions) { s.date = mv(s.date); s.t0 += shift * 864e5; s.end += shift * 864e5; }
   for (const m of d.meas || []) m.date = mv(m.date);
+  d.onb = 1; d.tours = { main: 1, run0: 1, run1: 1 }; // cuenta que ya existía: sin bienvenida ni recorridos
   return d;
 }
 
