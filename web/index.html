@@ -96,6 +96,16 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .nted textarea{width:100%;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);resize:vertical;min-height:84px}
 .nted textarea:focus{outline:0;border-color:var(--acc)}
 .ntb{display:flex;gap:14px;align-items:center}.ntb .ghost{min-height:44px;padding:0 18px}.ntdel{margin-left:auto;color:var(--mute)}
+.mus{list-style:none;padding:0;margin:8px 0 4px;display:grid;gap:9px}
+.mus li{display:grid;grid-template-columns:92px minmax(0,1fr) 96px;gap:10px;align-items:center;font-size:14px}
+.mus .mn{font-weight:600}
+.mus .mb{position:relative;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.mus .band{position:absolute;left:41.67%;width:41.67%;top:0;bottom:0;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.mus .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--mute);transform-origin:left;animation:grow .7s var(--out) both}
+.mus li.ok .fill{background:var(--acc)}.mus li.hi .fill{background:var(--ink)}
+.mus .mv{display:flex;align-items:baseline;gap:5px;justify-content:flex-start}.mus .mv b{font-size:16px;font-variant-numeric:tabular-nums}.mus .mv small{color:var(--mute);font-size:11px;white-space:nowrap}
+.mus li.ok .mv small{color:var(--acc);font-weight:700}
+@keyframes grow{from{transform:scaleX(0)}}
 </style>
 </head>
 <body>
@@ -1479,6 +1489,19 @@ function prEventsLegacy(){const best={},ev=[];for(const s of sorted())for(const 
 function weekStats(m){const a=ymd(m),z=ymd(addD(m,6)),L=S.sessions.filter(s=>s.date>=a&&s.date<=z).sort((x,y)=>x.end-y.end);
  return{L,days:new Set(L.map(s=>s.date)).size,ses:L.length,sets:L.reduce((t,s)=>t+sSets(s),0),kg:Math.round(L.reduce((t,s)=>t+sVol(s),0)),min:Math.round(L.reduce((t,s)=>t+(s.dur||0),0)/60)}}
 let W7=mon(new Date());
+/* ---------- series por grupo muscular ---------- */
+const MUS=['Pecho','Espalda','Hombros','Bíceps','Tríceps','Cuádriceps','Isquios','Glúteos','Pantorrillas','Core'];
+const MUSR=[[/curl.*\+.*tr[ií]ceps/,{Bíceps:1,Tríceps:1}],[/curl femoral|isquio|peso muerto/,{Isquios:1,Glúteos:.5}],[/curl/,{Bíceps:1}],
+ [/tr[ií]ceps|press franc/,{Tríceps:1}],[/fondos/,{Pecho:1,Tríceps:.5,Hombros:.5}],[/press de pecho|press banca|flexiones(?! escap)|push-?ups?|aperturas/,{Pecho:1,Tríceps:.5,Hombros:.5}],
+ [/elevaci[oó]n(es)? lateral|p[aá]jaros|face pull|posterior/,{Hombros:1}],[/empuje vertical|press de hombro|press militar|pike/,{Hombros:1,Tríceps:.5}],[/planche|flexiones escap/,{Hombros:1,Core:.5}],
+ [/jal[oó]n|dominada|remo|pull-?up/,{Espalda:1,Bíceps:.5}],[/zancada|b[uú]lgara|lunge|step/,{Cuádriceps:1,Glúteos:1}],[/prensa|sentadilla|goblet|squat|extensi[oó]n de cu[aá]driceps/,{Cuádriceps:1,Glúteos:.5}],
+ [/hip thrust|puente de gl[uú]teo|patada/,{Glúteos:1}],[/tal[oó]n|talones|pantorrilla|gemelo/,{Pantorrillas:1}],[/plancha|core|hollow|abdominal|elevaci[oó]n de piernas|dead bug|l-sit|crunch/,{Core:1}]];
+const musOf=(n,o)=>{const t=(n+' '+(o||'')).toLowerCase();for(const[r,m]of MUSR)if(r.test(t))return m;return null};
+function musSets(L){const c=Object.fromEntries(MUS.map(m=>[m,0]));let other=0;for(const s of L)for(const e of s.ex||[]){const n=(e.sets||[]).length;if(!n)continue;const m=musOf(e.n,e.o);if(!m){other+=n;continue}for(const k in m)c[k]+=n*m[k]}return{c,other}}
+function musHTML(L,isCur){const {c,other}=musSets(L),max=24;if(!L.length)return'<p class="mute sm">Aparece cuando guardes sesiones esta semana.</p>';
+ const lab=v=>v>=10&&v<=20?'en rango':v>20?'mucho':v>0?(isCur?'por ahora':'poco'):'—';
+ return `<p class="mute sm">Series hechas por músculo. Un ejercicio que trabaja un músculo de apoyo cuenta media serie. Guía general: entre 10 y 20 por semana, según tu nivel. La franja gris marca ese rango.</p><ul class="mus" role="list">${MUS.map(m=>{const v=Math.round(c[m]*2)/2,w=Math.min(100,v/max*100),st=v>=10&&v<=20?'ok':v>20?'hi':'lo';
+  return `<li class="${st}"><span class="mn">${m}</span><span class="mb" aria-hidden="true"><i class="band"></i><i class="fill" style="width:${w}%"></i></span><span class="mv"><b>${fmtN(v)}</b><small>${lab(v)}</small></span></li>`}).join('')}</ul>${other?`<p class="mute sm">${fmtN(other)} series de ejercicios sin músculo asignado.</p>`:''}`}
 function renderWeek(){
  const m=W7,cur=mon(new Date()),end=addD(m,6),st=weekStats(m),pv=weekStats(addD(m,-7)),isCur=+m===+cur,miss=Math.max(0,S.goal-st.days),ds=new Set(st.L.map(s=>s.date));
  $('#s7l').textContent=`${m.getDate()} ${MES[m.getMonth()].slice(0,3)} – ${end.getDate()} ${MES[end.getMonth()].slice(0,3)} ${end.getFullYear()}`;$('#s7n').disabled=+m>=+cur;
@@ -1488,6 +1511,7 @@ function renderWeek(){
  $('#s7b').innerHTML=`<div class="s7h"><b class="d s7big">${st.days}<small>/${S.goal}</small></b><div><p class="s7v${st.days>=S.goal?' ok':''}">${verdict}</p><div class="s7d">${WD.map((w,i)=>`<span class="${ds.has(ymd(addD(m,i)))?'on':''}" style="--i:${i}">${w}</span>`).join('')}</div></div></div>
  <div class="s7g">${[[st.ses,'sesiones',pv.ses,''],[st.sets,'series',pv.sets,''],[st.kg,'kg movidos',pv.kg,' kg'],[st.min,'minutos entrenando',pv.min,' min']].map(([v,l,p,u])=>`<div><b class="d">${v.toLocaleString('es-CO')}</b><span>${l}</span>${delta(v,p,u)}</div>`).join('')}</div>
  ${st.ses?`<button class="wsl" id="s7share" style="margin:0 0 6px"><span>Compartir mi semana como imagen</span><svg viewBox="0 0 24 24" class="ic"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>`:''}
+ <h3 class="gh">Series por músculo</h3>${musHTML(st.L,isCur)}
  <h3 class="gh">Récords</h3>${pr.length?`<ul class="s7l">${pr.map(e=>`<li><b>${esc(e.n)}</b><span>${esc(e.txt)}</span></li>`).join('')}</ul>`:'<p class="mute sm">Sin récords esta semana. Aparecen cuando superas tu mejor marca en un ejercicio.</p>'}
  <h3 class="gh">Sesiones</h3>${st.L.length?`<ul class="s7l">${st.L.map(s=>{const d=pd(s.date);return `<li><b>${WDL[d.getDay()]} ${d.getDate()} · Día ${s.day}</b><span>${esc(DAYS[s.day]?DAYS[s.day].t:'')} · ${Math.round((s.dur||0)/60)} min · ${sSets(s)} series${s.feel?' · '+esc(FEEL[s.feel-1]):''}</span></li>`}).join('')}</ul>`:'<p class="mute sm">No hay sesiones guardadas esta semana.</p>'}`;
 }
