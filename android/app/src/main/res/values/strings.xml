@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Forja</string>
+    <string name="widget_name">Forja: racha y próximo día</string>
+    <string name="widget_desc">Tu racha de semanas, los días de esta semana y qué día te toca</string>
 </resources>

@@ -478,6 +478,12 @@ public class MainActivity extends AppCompatActivity {
             Rest.start(MainActivity.this, (long) end, clip(title), clip(text), clip(doneTitle));
         }
 
+        /** Datos para el widget de la pantalla de inicio (JSON pequeño). */
+        @JavascriptInterface
+        public void setWidget(String json) {
+            ForjaWidget.save(MainActivity.this, json);
+        }
+
         @JavascriptInterface
         public void restStop() {
             Rest.stop(MainActivity.this);

@@ -582,7 +582,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
     <div class="bkr"><button id="dl" class="ghost" hidden>Descargar respaldo</button><button id="cp" class="ghost">Copiar respaldo</button><label class="ghost fileb" for="impf">Importar archivo</label><input id="impf" type="file" accept=".json,application/json,text/plain" hidden></div>
     <details class="bk"><summary>Pegar un respaldo como texto</summary><div><label for="imp" class="mute sm">Pega aquí el texto del respaldo</label><textarea id="imp"></textarea><button id="ri" class="ghost">Restaurar</button></div></details>
     <h3 class="gh">Acerca de Forja</h3>
-    <p class="mute sm">Versión 1.5 · Hecha por Allan Gómez · Bogotá</p>
+    <p class="mute sm">Versión 1.6 · Hecha por Allan Gómez · Bogotá</p>
     <a class="ghost lnkb" href="https://github.com/allan-gomez-creator/Forja" target="_blank" rel="noopener">Ver el código en GitHub</a>
   </div>
 </div>
@@ -929,6 +929,7 @@ function renderHoy(anim){
  $('#days').innerHTML=WD.map((w,i)=>{const x=addD(m,i),k=ymd(x),dn=ds.has(k),t=k===today;return `<div class="dc${dn?' done':''}${t?' today':''}${x>now&&!t?' fut':''}" data-k="${k}"><span>${w}</span><b>${dn?CHK:x.getDate()}</b></div>`}).join('');
  $('#wkn').textContent=n;$('#wkg').textContent=S.goal;
  $('#wkbar').style.width=Math.min(100,n/S.goal*100)+'%';
+ if(AND&&AND.setWidget){try{AND.setWidget(JSON.stringify({streak:streaks().cur,week:n,goal:S.goal,mon:ymd(m),date:today,status:$('#hk').textContent,next:`Día ${d} · ${D.t}`}))}catch(e){}}
  {const wd=now.getDay(),b=$('#wkSum');let wm=m,t='Ver resumen de la semana',hl=false;if(wd===0){t='Tu semana termina hoy: ver resumen';hl=true}else if(wd===1&&wCount(addD(m,-7),ds)>0){wm=addD(m,-7);t='Ver el resumen de la semana pasada';hl=true}b.dataset.w=ymd(wm);$('#wkSumT').textContent=t;b.classList.toggle('hl',hl)}
  const st=streaks(),mo=today.slice(0,7);
  $('#stats').innerHTML=[[st.cur,st.cur===1?'semana seguida cumpliendo la meta':'semanas seguidas cumpliendo la meta'],[S.sessions.length,'sesiones en total'],[S.sessions.filter(s=>s.date.slice(0,7)===mo).length,'sesiones este mes']].map(([v,l])=>`<div class="st"><b class="d" data-n="${v}">${v}</b><span>${l}</span></div>`).join('');
