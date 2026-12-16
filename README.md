@@ -4,7 +4,7 @@
 
 <h1 align="center">Forja</h1>
 
-<p align="center"><a href="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml"><img src="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml/badge.svg" alt="APK de Android"></a> <a href="https://github.com/allan-gomez-creator/Forja/actions/workflows/pruebas.yml"><img src="https://github.com/allan-gomez-creator/Forja/actions/workflows/pruebas.yml/badge.svg" alt="Pruebas"></a><br><a href="https://github.com/allan-gomez-creator/Forja/releases/latest"><b>Descargar el APK más reciente</b></a></p>
+<p align="center"><a href="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml"><img src="https://github.com/allan-gomez-creator/Forja/actions/workflows/android.yml/badge.svg" alt="APK de Android"></a> <a href="https://github.com/allan-gomez-creator/Forja/actions/workflows/pruebas.yml"><img src="https://github.com/allan-gomez-creator/Forja/actions/workflows/pruebas.yml/badge.svg" alt="Pruebas"></a><br><a href="https://forja-oficial.netlify.app/"><b>Abrir la versión web</b></a> · <a href="https://github.com/allan-gomez-creator/Forja/releases/latest"><b>Descargar el APK más reciente</b></a></p>
 
 <p align="center">
   App personal de entrenamiento para gimnasio y calistenia, pensada para ser constante.<br>
