@@ -28,11 +28,13 @@
 | Área | Funciones |
 |---|---|
 | **Hoy** | Te dice qué día de la rutina toca, cómo vas en la semana y abre la música del día |
+| **Entrenamiento libre** | Arma una sesión con los ejercicios que quieras (buscador agrupado por músculo o un ejercicio propio), añade o quita ejercicios durante la sesión; cuenta para la semana, los récords y el mapa del cuerpo sin cambiar el orden de la rutina |
 | **Sesión** | Calentamiento y flexibilidad guiados parte por parte (temporizador y voz), series con kg y repeticiones, variantes por ejercicio, video de técnica, temporizador de descanso con aviso a los 10 s, cuenta 3-2-1 y voz; notas por ejercicio; en Android, el descanso se ve en la pantalla bloqueada y avisa al terminar |
 | **Modo gimnasio** | Botones − / + para kg y reps, repetir la serie anterior con un toque y marcar la serie tocando su número |
 | **Sobrecarga progresiva** | Según tu sesión anterior te dice si subir, mantener o bajar el peso, con meta de reps por serie; saltos de peso configurables (Auto, 1, 2, 2,5 o 5 kg) |
 | **Récords personales** | Mayor peso, más reps con ese peso, 1RM estimado y mejores tiempos por ejercicio; aviso en vivo al romper un récord |
-| **Plan** | 4 días (empuje, jalón, pierna, estética + calistenia) con editor de rutinas: nombre, series, objetivo, descanso, tipo y orden |
+| **Plan** | Los días de tu rutina (de 2 a 6) con editor: nombre, series, objetivo, descanso, tipo, orden y superseries |
+| **Mapa del cuerpo** | Silueta de frente y espalda pintada según las series por músculo (esta semana, o promedio semanal de 30 y 90 días); toca un músculo para ver el número. También en el resumen semanal |
 | **Constancia** | Racha en semanas, mapa de días entrenados, gráfica por ejercicio o medida, medidas corporales, fotos de progreso (solo en el dispositivo), progresiones de calistenia e historial |
 | **Calendario** | Los 12 meses con los días entrenados, totales del año, mejor mes y % de semanas con la meta |
 | **Resumen semanal** | Días cumplidos, sesiones, series, kg y minutos comparados con la semana anterior, récords de la semana; se comparte como imagen vertical para historias |
@@ -40,7 +42,7 @@
 | **Música** | Playlists de Spotify por día que se abren con un toque |
 | **Cuenta** | Inicio de sesión con correo, contraseña con mayúsculas, minúsculas, números y símbolos, y sincronización en la nube (Supabase) para usarla en varios dispositivos; también Continuar con Google |
 | **Perfil** | Se abre tocando el logo: apodo, foto, estadísticas, cambiar contraseña (pide la actual), bloqueo con huella, respaldo y cierre de sesión. Login obligatorio y recuperación de contraseña con código por correo |
-| **Rutinas por persona** | Cada cuenta elige su rutina: *Fuerza y calistenia* o *Glúteo y cuerpo completo* (para empezar). Nombres de días, orden, descansos, calentamiento y consejos cambian según la rutina |
+| **Biblioteca de rutinas** | Cada cuenta elige su rutina entre 8, con filtros por días y para casa: *Mínimo efectivo* (2 días), *Cuerpo completo* y *En casa sin equipo* (3), *Fuerza y calistenia*, *Glúteo y cuerpo completo* y *Torso / Pierna* (4), *Torso, pierna y PPL* (5) y *Push Pull Legs* (6). Días, orden, descansos, calentamiento y consejos cambian según la rutina, y las ediciones de cada una se guardan aparte |
 | **Bienvenida** | Cuenta nueva: confirma el correo con un código, elige apodo, rutina y meta semanal, y hace un recorrido guiado por la app y por su primera sesión. Preguntas frecuentes en el perfil |
 | **Datos** | Guardado local, respaldo en archivo `.json` para pasar datos entre la web y Android |
 

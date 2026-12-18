@@ -114,3 +114,63 @@ test('cuenta nueva: confirma con código, bienvenida y elige rutina', async ({ p
   await expect(page.locator('#hi')).toHaveText('Hola, Valen');
   expect(errors).toEqual([]);
 });
+
+test('mapa del cuerpo: se pinta por series y muestra el detalle al tocar', async ({ page }) => {
+  await mockSupabase(page);
+  const errors = await openApp(page, { data: withName() });
+  await page.click('#tabs button[data-t="prog"]');
+  const pecho = page.locator('#bMap .bm[data-m="Pecho"]');
+  await expect(pecho).toHaveAttribute('data-l', /[1-4]/); // los datos de ejemplo tienen pecho esta semana
+  await pecho.locator('path').first().click();
+  await expect(page.locator('#bInfo')).toContainText('Pecho');
+  await page.click('#bPer [data-bp="90"]');
+  await expect(page.locator('#bInfo')).toContainText('por semana en promedio');
+  expect(errors).toEqual([]);
+});
+
+test('biblioteca: cambiar a una rutina de 6 días sin perder sesiones', async ({ page }) => {
+  await mockSupabase(page);
+  const data = withName();
+  const n = data.sessions.length;
+  const errors = await openApp(page, { data });
+  await page.click('#tabs button[data-t="plan"]');
+  await page.click('#plLib');
+  await page.click('[data-rf="6"]');
+  await expect(page.locator('#rtsL [data-rt]')).toHaveCount(1);
+  await page.click('[data-rt="ppl"]');
+  await page.click('#onbGo');
+  await expect(page.locator('#plTtl')).toHaveText('Plan de 6 días');
+  await page.click('#tabs button[data-t="hoy"]');
+  await expect(page.locator('#pick [data-d]')).toHaveCount(6);
+  // de vuelta a la rutina original: el plan vuelve a 4 días y las sesiones siguen ahí
+  await page.click('#tabs button[data-t="plan"]');
+  await page.click('#plLib');
+  await page.click('[data-rt="fuerza"]');
+  await page.click('#onbGo');
+  await expect(page.locator('#plTtl')).toHaveText('Plan de 4 días');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('entreno.v1')).sessions.length);
+  expect(saved).toBe(n);
+  expect(errors).toEqual([]);
+});
+
+test('entrenamiento libre: elegir ejercicios, crear uno propio y guardar', async ({ page }) => {
+  await mockSupabase(page);
+  const errors = await openApp(page, { data: withName() });
+  const before = await page.textContent('#goLbl');
+  await page.click('#free');
+  await page.fill('#fxq', 'hip thrust');
+  await page.click('#fxl .fxi[data-fx]');
+  await page.fill('#fxq', 'Muscle up');
+  await page.click('[data-fxnew]');
+  await expect(page.locator('#fxgoL')).toHaveText('Empezar con 2 ejercicios');
+  await page.click('#fxgo');
+  await expect(page.locator('#rday')).toHaveText('Entrenamiento libre');
+  await expect(page.locator('#segs i')).toHaveCount(4); // calentamiento, 2 ejercicios y estiramiento
+  await page.evaluate(() => finish());
+  await page.click('#ssave');
+  const last = await page.evaluate(() => JSON.parse(localStorage.getItem('entreno.v1')).sessions.at(-1));
+  expect(last.day).toBe(0);
+  expect(last.ex.map(e => e.n)).toEqual(['Hip thrust', 'Muscle up']);
+  await expect(page.locator('#goLbl')).toHaveText(before); // no cambia el orden de la rutina
+  expect(errors).toEqual([]);
+});
