@@ -42,6 +42,8 @@
 | **Música** | Playlists de Spotify por día que se abren con un toque |
 | **Cuenta** | Inicio de sesión con correo, contraseña con mayúsculas, minúsculas, números y símbolos, y sincronización en la nube (Supabase) para usarla en varios dispositivos; también Continuar con Google |
 | **Perfil** | Se abre tocando el logo: apodo, foto, estadísticas, cambiar contraseña (pide la actual), bloqueo con huella, respaldo y cierre de sesión. Login obligatorio y recuperación de contraseña con código por correo |
+| **Aviso de actualización** | Al abrir el APK revisa los Releases de GitHub; si hay una compilación más nueva muestra un aviso con el botón para descargarla. También hay un botón *Buscar actualización* en el perfil |
+| **Amigos** | Código de amigo para agregarse, solicitudes, y comparación lado a lado: semana, racha, récords, mapa del cuerpo y series por músculo. Solo se comparte si cada persona lo activa, y nunca pesos, notas ni fotos |
 | **Biblioteca de rutinas** | Cada cuenta elige su rutina entre 8, con filtros por días y para casa: *Mínimo efectivo* (2 días), *Cuerpo completo* y *En casa sin equipo* (3), *Fuerza y calistenia*, *Glúteo y cuerpo completo* y *Torso / Pierna* (4), *Torso, pierna y PPL* (5) y *Push Pull Legs* (6). Días, orden, descansos, calentamiento y consejos cambian según la rutina, y las ediciones de cada una se guardan aparte |
 | **Bienvenida** | Cuenta nueva: confirma el correo con un código, elige apodo, rutina y meta semanal, y hace un recorrido guiado por la app y por su primera sesión. Preguntas frecuentes en el perfil |
 | **Datos** | Guardado local, respaldo en archivo `.json` para pasar datos entre la web y Android |

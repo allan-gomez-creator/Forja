@@ -62,6 +62,31 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .fxf{padding:12px max(18px,calc((100% - 604px)/2)) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .fxf .cta:disabled{opacity:.45}
 .fxr{display:flex;justify-content:space-between;gap:12px;margin-top:6px}.fxadd{width:100%;margin:0 0 12px}
+.frc{font-size:26px;letter-spacing:.04em}
+.frf{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.frf input{min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);padding:0 16px;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}.frf input::placeholder{letter-spacing:0;text-transform:none}
+.frf .ghost{min-height:50px}
+#frList{display:grid;gap:8px;margin-top:4px}
+.fr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:16px;background:var(--soft);color:var(--ink);min-height:62px}
+.fr>span:not(.frav):not(.frbt){flex:1;display:grid;gap:2px;min-width:0}.fr b{font-size:16px}.fr small{font-size:13px;color:var(--mute)}
+.frb .ic{flex:none;width:20px;height:20px;color:var(--mute)}
+.frav{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:800;font-style:italic;font-stretch:70%;font-size:20px}
+.frbt{display:flex;align-items:center;gap:10px}.frbt .ghost{min-height:44px;padding:0 14px}
+.frempty{padding:6px 0}
+.brand.frn .logo{position:relative}.brand.frn .logo::after{content:'';position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+.bcmp{width:100%;margin-top:12px;min-height:48px}
+.cmph{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--soft);margin:8px 0 18px}.cmph p{margin:0;line-height:1.45}
+.cmpt{display:grid;margin:8px 0 10px;border-radius:18px;background:var(--soft);padding:6px 14px}
+.cmpr{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.cmpr:last-child{border-bottom:0}
+.cmpr>span{color:var(--mute);font-size:14px}.cmpr>b{text-align:right;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmpr:first-child>b{font-size:13px;font-weight:800;font-style:normal;color:var(--mute);font-stretch:100%}
+.cmpn{font-weight:800;margin:14px 0 4px;text-align:center}
+.cmpb .wbody,.cmpb .bodies{max-width:280px}
+.cmpk{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:0 0 8px}.cmpk span{display:inline-flex;align-items:center;gap:6px}.cmpk i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cmpm{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}
+.cmpm li{display:grid;grid-template-columns:96px 1fr 34px 34px;align-items:center;gap:8px;font-size:14px}.cmpm b{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.cmpbar{display:grid;gap:3px}.cmpbar i{height:6px;border-radius:3px;min-width:2px}
+.cy{background:var(--ink)}.cf{background:var(--acc)}
+.cmpdel{width:100%;margin-top:22px}
+.updc{justify-items:stretch}.updc h2{font-size:30px;margin:4px 0 8px}.updc p{line-height:1.45}.updc .cta{width:100%;margin-top:16px}.updc .lnk{display:block;margin:12px auto 0;min-height:44px}
 </style>
 <style>
 .set.pr{box-shadow:inset 0 0 0 2px var(--acc)}.set.pr .sn{display:grid;place-content:center;justify-items:center;line-height:1;gap:3px}.set.pr .sn::after{content:'PR';font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--acc);border-radius:5px;padding:2px 4px;font-style:normal;font-stretch:100%;animation:pop .5s var(--ease)}
@@ -420,6 +445,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
     <p class="sech">Cada músculo se pinta según las series que le diste por semana. Toca uno para ver el detalle.</p>
     <div class="pld bper" id="bPer" role="group" aria-label="Periodo"><button type="button" data-bp="7" class="on">Esta semana</button><button type="button" data-bp="30">30 días</button><button type="button" data-bp="90">90 días</button></div>
     <div id="bMap"></div>
+    <button class="ghost bcmp" id="bCmp" hidden>Comparar con un amigo</button>
     <h2 class="d sec">Récords personales</h2>
     <p class="sech">Tu mejor marca en cada ejercicio. Toca uno para ver su gráfica. El 1RM es una estimación del peso máximo que levantarías una sola vez.</p>
     <div class="recs" id="recs"></div>
@@ -621,6 +647,15 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
   <div class="pnb">
     <div class="pfh"><button class="pavb" id="pavB" type="button" aria-label="Cambiar foto de perfil"><span class="pav" id="pav" aria-hidden="true">F</span><span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><input type="file" id="avf" accept="image/*" hidden><div style="flex:1;min-width:0"><label for="pfName" class="vh">Tu apodo</label><input id="pfName" class="pfn" maxlength="20" placeholder="Tu apodo" autocomplete="nickname" enterkeyhint="done"><p id="pfMail" class="mute sm"></p><button type="button" class="lnk" id="avDel" hidden style="min-height:32px;padding:0;font-size:14px">Quitar foto</button></div></div>
     <div class="pfs" id="pfStats"></div>
+    <div id="frBox" hidden>
+      <h3 class="gh">Amigos</h3>
+      <p class="mute sm">Agrega a tus amigos con su código para ver cómo van en la semana y comparar el mapa del cuerpo.</p>
+      <div class="row"><span><b class="frc d" id="frCode">····-····</b><small>Tu código de amigo</small></span><button class="ghost" id="frCodeB">Compartir</button></div>
+      <div class="row"><span><b>Compartir mi progreso</b><small>Tus amigos ven tus días de la semana, tu racha, tus récords y tu mapa del cuerpo. Nunca tus pesos, notas ni fotos.</small></span><button id="frShare" class="sw" role="switch" aria-checked="false" aria-label="Compartir mi progreso con mis amigos"><i></i></button></div>
+      <form class="frf" id="frAdd"><label class="vh" for="frIn">Código de tu amigo</label><input id="frIn" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Código de tu amigo" enterkeyhint="send"><button class="ghost" id="frGo">Agregar</button></form>
+      <p class="aerr" id="frErr" role="alert"></p>
+      <div id="frList" aria-live="polite"></div>
+    </div>
     <div id="acct">
       <h3 class="gh">Cuenta</h3>
       <div class="row"><span><b>Sincronización</b><small id="acctSync">Listo para sincronizar</small></span><button id="acctSyncBtn" class="ghost">Sincronizar</button></div>
@@ -654,7 +689,8 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
     <button class="ghost lnkb" id="pfTour" type="button" style="margin-top:4px">Ver el recorrido otra vez</button>
     <div class="faq" id="faq"></div>
     <h3 class="gh">Acerca de Forja</h3>
-    <p class="mute sm">Versión 1.8 · Hecha por Allan Gómez · Bogotá</p>
+    <p class="mute sm" id="verL">Versión 1.9 · Hecha por Allan Gómez · Bogotá</p>
+    <button class="ghost lnkb" id="updChk" type="button" hidden>Buscar actualización</button>
     <a class="ghost lnkb" href="https://github.com/allan-gomez-creator/Forja" target="_blank" rel="noopener">Ver el código en GitHub</a>
   </div>
 </div>
@@ -746,11 +782,16 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
   <div class="pnb" id="fxb"><p class="sech" id="fxS"></p><label class="vh" for="fxq">Buscar ejercicio</label><input id="fxq" class="fxq" type="search" placeholder="Buscar o crear un ejercicio" autocomplete="off" enterkeyhint="search" maxlength="40"><div id="fxl"></div></div>
   <div class="fxf"><button id="fxgo" class="cta" disabled><span id="fxgoL">Elige al menos un ejercicio</span></button></div>
 </div>
+<div id="cmp" class="pane" hidden role="dialog" aria-labelledby="cmpT">
+  <header class="rh"><button id="cmpx" aria-label="Volver"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" id="cmpT" style="font-size:22px;color:var(--ink)">Comparar</p></div><span></span></header>
+  <div class="pnb" id="cmpb"></div>
+</div>
 <div id="sum7" class="pane" hidden role="dialog" aria-label="Resumen semanal">
   <header class="rh"><button id="s7x" aria-label="Cerrar resumen"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rmid"><p class="d" style="font-size:26px;color:var(--ink)">Resumen semanal</p></div><span></span></header>
   <div class="s7nav"><button id="s7p" aria-label="Semana anterior"><svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg></button><b id="s7l" aria-live="polite"></b><button id="s7n" aria-label="Semana siguiente"><svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg></button></div>
   <div class="pnb" id="s7b"></div>
 </div>
+<div id="upd" class="achov" hidden role="dialog" aria-modal="true" aria-labelledby="updT"><div class="achc updc"><p class="kick">Actualización</p><h2 class="d" id="updT">Hay una versión nueva</h2><p id="updX" class="mute">Descarga el APK y toca Actualizar. Tus sesiones y tu rutina se mantienen.</p><button class="cta" id="updGo"><span>Descargar</span></button><button class="lnk" id="updNo">Ahora no</button></div></div>
 <div id="achov" class="achov" hidden role="dialog" aria-label="Logro desbloqueado"><div class="achc"><div class="achr" aria-hidden="true"></div><div id="achb" class="achbb"></div><p class="kick">Logro desbloqueado</p><h2 class="d" id="acht"></h2><p id="achd"></p><p id="achm" class="mute sm"></p><button id="achx" class="cta"><span>Seguir</span></button></div></div>
 
 <style>
@@ -966,7 +1007,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- estado ---------- */
 const K='entreno.v1';
-const S={name:'',avatar:'',inc:0,notes:{},dl:[],dlSkip:'',routine:'',planBk:{},onb:0,tours:{},gym:true,vid:{},sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],sound:true,vol:80,voice:true,next:0,u:0};
+const S={share:0,fr:0,name:'',avatar:'',inc:0,notes:{},dl:[],dlSkip:'',routine:'',planBk:{},onb:0,tours:{},gym:true,vid:{},sessions:[],goal:4,skills:{},picks:{},pl:[],plan:{},meas:[],sound:true,vol:80,voice:true,next:0,u:0};
 let draft=null;
 try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&typeof j==='object')Object.assign(S,j)}catch(e){}
 try{draft=JSON.parse(localStorage.getItem(K+'.d')||'null')}catch(e){}
@@ -1394,6 +1435,7 @@ const FAQ=[['¿Cómo registro una sesión?','En Hoy toca Empezar. Haz el calenta
  ['¿Qué cuenta como récord?','Tu mejor marca en un ejercicio: más peso, más repeticiones con tu peso máximo o más tiempo en ejercicios por tiempo. Te avisa en el momento en que lo superas.'],
  ['¿Qué es la semana de descarga?','Una semana más suave, con menos series y cerca del 90% del peso, para recuperarte. Forja la sugiere cuando llevas muchas semanas seguidas o las sesiones se sienten muy pesadas.'],
  ['¿Cómo cambio mi rutina?','En Plan puedes editar cada día: ejercicios, series, repeticiones y descansos. Para pasar a otra rutina completa, toca "Ver biblioteca" en Plan o "Tu rutina" aquí en el perfil. Hay rutinas de 2 a 6 días y una para entrenar en casa.'],
+ ['¿Cómo agrego a un amigo?','En tu perfil, en Amigos, comparte tu código o escribe el de tu amigo. Cuando acepte, pueden comparar la semana, la racha y el mapa del cuerpo. Solo ven tu progreso si activas "Compartir mi progreso", y nunca tus pesos, notas ni fotos.'],
  ['¿Y si un día quiero entrenar algo distinto?','Usa Entrenamiento libre en Hoy: eliges los ejercicios, registras tus series como siempre y la sesión cuenta para tu semana, tus récords y el mapa del cuerpo. No cambia el orden de tu rutina.'],
  ['¿Se guardan mis datos si cambio de celular?','Sí, se guardan en tu cuenta. Entra con tu correo o con Google desde la app o desde forja-oficial.netlify.app y verás lo mismo. Sin internet también funciona y se sincroniza al volver la conexión.'],
  ['¿Cómo instalo la app en el celular?','En Android, descarga el APK más reciente desde github.com/allan-gomez-creator/Forja/releases/latest. En cualquier celular también puedes abrir forja-oficial.netlify.app en Chrome y elegir "Agregar a la pantalla de inicio".']];
@@ -1494,7 +1536,7 @@ function saveSession(){
  const D=DAYS[draft.day],end=Date.now();
  const rec={id:'s'+end,k:'s',date:ymd(new Date(draft.t0)),day:draft.day,t:D.t,rt:S.routine||'fuerza',t0:draft.t0,end,dur:Math.round((end-draft.t0)/1000),feel,note:($('#snote').value||'').trim().slice(0,300),u:end,synced:0,
   ex:D.ex.map((e,j)=>({n:e.n,o:e.o[draft.ex[j].o]||e.o[0],h:e.h?1:0,sets:draft.ex[j].sets.filter(s=>s.ok).map(({kg,r,t})=>e.h?{t}:{kg,r})}))};
- S.sessions.push(rec);if(rec.day)S.next=0;save(true);pushS(rec);
+ S.sessions.push(rec);if(rec.day)S.next=0;save(true);pushS(rec);if(S.fr&&S.share&&CLOUD_OK&&AUTH)setTimeout(()=>frMe().catch(()=>{}),1500);
  draft=null;saveDraft();closeRun();tab('hoy');
  const ds=dates(),n=wCount(mon(new Date()),ds);
  setTimeout(()=>{const c=$(`.dc[data-k="${rec.date}"]`);if(c)c.classList.add('pop');toast(n>=S.goal?`Meta de la semana cumplida: ${n} de ${S.goal}`:`Sesión guardada · ${n} de ${S.goal} esta semana`)},450);
@@ -1530,6 +1572,8 @@ window.onAndroidBack=()=>{
  if(!$('#auth').hidden)return false;
  if(!$('#nick').hidden){$('#nick').hidden=true;return true}
  if(!$('#shr').hidden){$('#shr').hidden=true;return true}
+ if(!$('#upd').hidden){$('#updNo').click();return true}
+ if(!$('#cmp').hidden){closeCmp();return true}
  if(!$('#fxp').hidden){closeFree();return true}
  if(!$('#cal').hidden){closeCal();return true}
  if(!$('#prof').hidden){closeProf();return true}
@@ -1811,6 +1855,88 @@ function prEventsLegacy(){const best={},ev=[];for(const s of sorted())for(const 
 function weekStats(m){const a=ymd(m),z=ymd(addD(m,6)),L=S.sessions.filter(s=>s.date>=a&&s.date<=z).sort((x,y)=>x.end-y.end);
  return{L,days:new Set(L.map(s=>s.date)).size,ses:L.length,sets:L.reduce((t,s)=>t+sSets(s),0),kg:Math.round(L.reduce((t,s)=>t+sVol(s),0)),min:Math.round(L.reduce((t,s)=>t+(s.dur||0),0)/60)}}
 let W7=mon(new Date());
+/* ---------- aviso de actualización (solo APK) ---------- */
+const UPD_API='https://api.github.com/repos/allan-gomez-creator/Forja/releases/latest';
+let UPD=null;
+const myBuild=()=>{try{return AND&&AND.buildNum?+AND.buildNum()||0:0}catch(e){return 0}};
+async function checkUpd(manual){const mine=myBuild();if(!mine)return;
+ if(!manual){let last=0;try{last=+localStorage.getItem('forja.updT')||0;const c=JSON.parse(localStorage.getItem('forja.upd')||'null');if(c&&c.n>mine)UPD=c}catch(e){}if(Date.now()-last<3*36e5){if(UPD)showUpd(false);return}}
+ try{const r=await fetch(UPD_API,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json();try{localStorage.setItem('forja.updT',Date.now())}catch(e){}
+  const n=+((String(j.tag_name||'').match(/^build-(\d+)$/)||[])[1]||0),a=(j.assets||[]).find(x=>/\.apk$/.test(x.name||''));
+  if(!n||!a||n<=mine){UPD=null;try{localStorage.removeItem('forja.upd')}catch(e){}if(manual)toast('Ya tienes la versión más reciente');return}
+  UPD={n,url:a.browser_download_url,v:((String(j.name||'').match(/Forja ([\d.]+)/)||[])[1]||'')};try{localStorage.setItem('forja.upd',JSON.stringify(UPD))}catch(e){}showUpd(manual)}
+ catch(e){if(manual)toast('No se pudo revisar. Revisa tu conexión.')}}
+function showUpd(manual){if(!UPD)return;if(!manual){let sn={};try{sn=JSON.parse(localStorage.getItem('forja.updNo')||'{}')}catch(e){}if(sn.n===UPD.n&&Date.now()-sn.t<864e5)return;
+ if(!$('#onb').hidden||!$('#tour').hidden||!$('#achov').hidden||!$('#auth').hidden||(typeof draft!=='undefined'&&draft&&$('#run').classList.contains('on'))){setTimeout(()=>showUpd(false),20000);return}}
+ $('#updT').textContent=UPD.v?`Forja ${UPD.v} ya está lista`:'Hay una versión nueva';$('#upd').hidden=false;buzz(12)}
+$('#updGo').onclick=()=>{if(UPD&&AND&&AND.openUpdate)AND.openUpdate(UPD.url);$('#upd').hidden=true};
+$('#updNo').onclick=()=>{if(UPD)try{localStorage.setItem('forja.updNo',JSON.stringify({n:UPD.n,t:Date.now()}))}catch(e){}$('#upd').hidden=true};
+$('#updChk').onclick=()=>checkUpd(true);
+if(myBuild()){$('#updChk').hidden=false;$('#verL').textContent=`Versión 1.9 (compilación ${myBuild()}) · Hecha por Allan Gómez · Bogotá`;setTimeout(()=>checkUpd(false),2500)}
+/* ---------- amigos ---------- */
+const FR={code:'',list:null,cmp:null,per:7,del:0};
+const frOn=()=>!!(CLOUD_OK&&AUTH);
+const CHEVR='<svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg>';
+async function rpc(fn,args){const t=await token();if(!t)throw new Error('sin sesión');const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){const er=new Error((j&&j.message)||('Error '+r.status));er.status=r.status;throw er}return j}
+const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'····-····';
+const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function myStats(){const ds=dates(),st=streaks(),m=mon(new Date()),r=x=>Object.fromEntries(MUS.map(k=>[k,Math.round((x[k]||0)*2)/2]));let pr=0;try{pr=prEvents().length}catch(e){}
+ return{v:1,wkm:ymd(m),wk:wCount(m,ds),goal:S.goal,cur:st.cur,best:st.best,n:S.sessions.length,pr,rt:RT.n,m7:r(musSets(weekStats(m).L).c),m30:r(bodyVals(30)),upd:Date.now()}}
+async function frMe(){const c=await rpc('forja_me',{p_nick:dispName()||'Sin apodo',p_share:!!S.share,p_stats:S.share?myStats():{}});if(typeof c==='string'&&c){FR.code=c;if(!S.fr){S.fr=1;save(true)}}return FR.code}
+async function frLoad(){const L=await rpc('forja_friends_list',{});FR.list=Array.isArray(L)?L:[];frDot();return FR.list}
+async function frBoot(){if(!frOn())return;try{if(S.share||!FR.code)await frMe();const L=await frLoad(),inc=L.filter(f=>f.state==='in');if(inc.length)toast(inc.length===1?`${inc[0].nick||'Alguien'} quiere ser tu amigo en Forja`:`Tienes ${inc.length} solicitudes de amistad`)}catch(e){}}
+function frDot(){const n=(FR.list||[]).filter(f=>f.state==='in').length,b=$('#brand');b.classList.toggle('frn',n>0);b.setAttribute('aria-label',n?`Abrir tu perfil: ${n===1?'1 solicitud':n+' solicitudes'} de amistad`:'Abrir tu perfil')}
+const frMsg=m=>/codigo no encontrado/.test(m)?'No encontramos ese código. Revísalo con tu amigo.':/codigo propio/.test(m)?'Ese es tu propio código.':/demasiadas/.test(m)?'Tienes muchas solicitudes sin responder. Espera a que te acepten.':navigator.onLine===false?'Sin internet. Inténtalo cuando vuelva la conexión.':'No se pudo completar. Inténtalo de nuevo.';
+const wkOf=st=>st&&st.wkm===ymd(mon(new Date()))?st.wk||0:0;
+function frLine(f){if(!f.share||!f.stats)return'No comparte su progreso';const st=f.stats;return `${wkOf(st)} de ${st.goal||'—'} esta semana · racha de ${st.cur||0} ${st.cur===1?'semana':'semanas'}`}
+const frAv=n=>`<span class="frav" aria-hidden="true">${esc((n||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+function paintFrList(){const L=FR.list,box=$('#frList');if(!L){box.innerHTML='<p class="mute sm">Cargando tus amigos…</p>';return}
+ if(!L.length){box.innerHTML='<p class="mute sm frempty">Todavía no tienes amigos en Forja. Comparte tu código o escribe el de alguien.</p>';return}
+ const ord={in:0,friend:1,out:2};
+ box.innerHTML=[...L].sort((a,b)=>ord[a.state]-ord[b.state]).map(f=>{const n=f.nick||'Sin apodo',id=esc(f.user_id);
+  if(f.state==='in')return `<div class="fr">${frAv(n)}<span><b>${esc(n)}</b><small>Quiere ser tu amigo</small></span><span class="frbt"><button class="ghost" data-fa="${id}">Aceptar</button><button class="lnk" data-fn="${id}">Rechazar</button></span></div>`;
+  if(f.state==='out')return `<div class="fr">${frAv(n)}<span><b>${esc(n)}</b><small>Solicitud enviada</small></span><button class="lnk" data-fn="${id}">Cancelar</button></div>`;
+  return `<button class="fr frb" data-fc="${id}">${frAv(n)}<span><b>${esc(n)}</b><small>${esc(frLine(f))}</small></span>${CHEVR}</button>`}).join('')}
+async function renderFriends(){const box=$('#frBox');box.hidden=!frOn();if(!frOn())return;$('#frShare').setAttribute('aria-checked',S.share?'true':'false');$('#frCode').textContent=fmtCode(FR.code);$('#frErr').textContent='';paintFrList();
+ try{await frMe();$('#frCode').textContent=fmtCode(FR.code);await frLoad();paintFrList()}catch(e){if(e.status===404){$('#frBox').hidden=true;return}if(!FR.list)$('#frList').innerHTML='';$('#frErr').textContent=navigator.onLine===false?'Sin internet: tus amigos se cargan cuando vuelva la conexión.':'No se pudieron cargar tus amigos.'}}
+$('#frShare').onclick=async()=>{S.share=S.share?0:1;save(true);$('#frShare').setAttribute('aria-checked',S.share?'true':'false');buzz(10);
+ try{await frMe();toast(S.share?'Tus amigos ya pueden ver tu progreso':'Dejaste de compartir tu progreso')}catch(e){toast('No se pudo actualizar. Se intentará de nuevo al abrir tu perfil.')}};
+$('#frCodeB').onclick=async()=>{if(!FR.code){toast('Tu código aún no está listo');return}const t=`Agrégame como amigo en Forja con mi código ${fmtCode(FR.code)}\nhttps://forja-oficial.netlify.app`;
+ if(AND&&AND.shareText){AND.shareText(t,'Compartir mi código');return}if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{if(AND&&AND.copy)AND.copy(fmtCode(FR.code));else await navigator.clipboard.writeText(fmtCode(FR.code));toast('Código copiado')}catch(e){toast('Tu código es '+fmtCode(FR.code))}};
+$('#frIn').addEventListener('input',e=>{const c=cleanCode(e.target.value).slice(0,8);const v=c.length>4?c.slice(0,4)+'-'+c.slice(4):c;if(e.target.value!==v)e.target.value=v;$('#frErr').textContent=''});
+$('#frAdd').addEventListener('submit',async e=>{e.preventDefault();const c=cleanCode($('#frIn').value),go=$('#frGo');if(c.length!==8){$('#frErr').textContent='El código tiene 8 letras y números.';$('#frIn').focus();return}
+ if(c===FR.code){$('#frErr').textContent='Ese es tu propio código.';return}go.disabled=true;
+ try{if(!FR.code)await frMe();const n=await rpc('forja_add_friend',{p_code:c});await frLoad();paintFrList();$('#frIn').value='';const f=(FR.list||[]).find(x=>x.nick===n&&x.state==='friend');toast(f?`Ahora eres amigo de ${n||'tu amigo'}`:`Solicitud enviada a ${n||'tu amigo'}`);buzz(12)}
+ catch(er){$('#frErr').textContent=frMsg(er.message)}finally{go.disabled=false}});
+$('#frList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fc){openCmp(b.dataset.fc);return}
+ const id=b.dataset.fa||b.dataset.fn;if(!id)return;const f=(FR.list||[]).find(x=>x.user_id===id);b.disabled=true;
+ try{if(b.dataset.fa)await rpc('forja_answer_friend',{p_user:id,p_accept:true});else if(f&&f.state==='in')await rpc('forja_answer_friend',{p_user:id,p_accept:false});else await rpc('forja_remove_friend',{p_user:id});
+  await frLoad();paintFrList();toast(b.dataset.fa?`Ahora eres amigo de ${f&&f.nick||'tu amigo'}`:f&&f.state==='in'?'Solicitud rechazada':'Solicitud cancelada');buzz(10)}
+ catch(er){b.disabled=false;toast(frMsg(er.message))}});
+function relT(t){const d=(Date.now()-(+t||0))/6e4;if(!t||d<0)return'';if(d<2)return'hace un momento';if(d<60)return`hace ${Math.round(d)} min`;if(d<1440)return`hace ${Math.round(d/60)} h`;const x=new Date(+t);return d<2880?'ayer':`el ${x.getDate()} de ${MES[x.getMonth()]}`}
+function openCmp(id){const f=(FR.list||[]).find(x=>x.user_id===id);if(!f)return;FR.cmp=f;FR.per=7;FR.del=0;renderCmp();const p=$('#cmp');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
+function closeCmp(){const p=$('#cmp');p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},500)}
+function renderCmp(){const f=FR.cmp,n=f.nick||'Tu amigo',st=f.share&&f.stats&&typeof f.stats==='object'?f.stats:null;$('#cmpT').textContent=`Tú y ${n}`;
+ const del=`<button class="ghost out cmpdel" id="cmpDel">${FR.del?`Toca otra vez para quitar a ${esc(n)}`:'Quitar de mis amigos'}</button>`;
+ if(!st){$('#cmpb').innerHTML=`<div class="cmph">${frAv(n)}<p><b>${esc(n)}</b> todavía no comparte su progreso. Cuando active <b>Compartir mi progreso</b> en su perfil, aquí verás su semana y su mapa del cuerpo.</p></div>${del}`;return}
+ const me=myStats(),cur=st.wkm===me.wkm,num=v=>typeof v==='number'&&isFinite(v)?v:0,pick=o=>Object.fromEntries(MUS.map(k=>[k,num(o&&o[k])])),mc=FR.per===7?me.m7:me.m30,fc=pick(FR.per===7?(cur?st.m7:{}):st.m30);
+ const rows=[['Esta semana',`${me.wk} de ${me.goal}`,`${wkOf(st)} de ${num(st.goal)}`],['Racha',`${me.cur} sem.`,`${num(st.cur)} sem.`],['Mejor racha',`${me.best} sem.`,`${num(st.best)} sem.`],['Sesiones',me.n,num(st.n)],['Récords',me.pr,num(st.pr)]];
+ const pct=v=>Math.min(100,v/24*100);
+ $('#cmpb').innerHTML=`<div class="cmpt" role="table" aria-label="Comparación"><span role="row" class="cmpr"><span role="columnheader"></span><b role="columnheader">Tú</b><b role="columnheader">${esc(n)}</b></span>${rows.map(([l,a,b])=>`<span role="row" class="cmpr"><span role="rowheader">${l}</span><b class="d" role="cell">${esc(a)}</b><b class="d" role="cell">${esc(b)}</b></span>`).join('')}</div>
+ <p class="mute sm">Rutina de ${esc(n)}: ${esc(String(st.rt||'—'))}${st.upd?` · actualizado ${esc(relT(st.upd))}`:''}</p>
+ <h3 class="gh">Mapa del cuerpo</h3><div class="pld" id="cmpPer" role="group" aria-label="Periodo"><button type="button" data-cp="7"${FR.per===7?' class="on"':''}>Esta semana</button><button type="button" data-cp="30"${FR.per===30?' class="on"':''}>Promedio de 30 días</button></div>
+ <div class="cmpb"><p class="cmpn">Tú</p>${bodyHTML(mc,'',1)}<p class="cmpn">${esc(n)}</p>${bodyHTML(fc,'')}</div>
+ ${FR.per===7&&!cur?`<p class="mute sm">${esc(n)} todavía no entrena esta semana.</p>`:''}
+ <h3 class="gh">Series por músculo</h3><p class="cmpk"><span><i class="cy"></i>Tú</span><span><i class="cf"></i>${esc(n)}</span></p>
+ <ul class="cmpm" role="list">${MUS.map(m=>`<li><span>${m}</span><span class="cmpbar"><i class="cy" style="width:${pct(mc[m])}%"></i><i class="cf" style="width:${pct(fc[m])}%"></i></span><b>${fmtN(mc[m])}</b><b>${fmtN(fc[m])}</b></li>`).join('')}</ul>
+ <p class="mute sm">${FR.per===7?'Series de esta semana.':'Promedio de series por semana en los últimos 30 días.'} Un ejercicio que trabaja un músculo de apoyo cuenta media serie.</p>${del}`}
+$('#cmpb').addEventListener('click',async e=>{const p=e.target.closest('[data-cp]');if(p){FR.per=+p.dataset.cp;renderCmp();buzz(6);return}
+ if(e.target.closest('#cmpDel')){if(!FR.del){FR.del=1;renderCmp();return}const f=FR.cmp;try{await rpc('forja_remove_friend',{p_user:f.user_id});closeCmp();await frLoad();paintFrList();toast(`${f.nick||'Tu amigo'} ya no está en tus amigos`)}catch(er){toast(frMsg(er.message))}}});
+$('#cmpx').onclick=closeCmp;
+$('#bCmp').onclick=()=>{openProf();setTimeout(()=>{const b=$('#frBox');if(b&&!b.hidden)b.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})},600)};
 /* ---------- entrenamiento libre ---------- */
 let FX=null;
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1858,11 +1984,11 @@ const BPART={f:[['Espalda',[[73,50],[66,53],[58,56],[64,58],[72,57]]],['Hombros'
 const BFIG={};for(const k of ['f','b'])BFIG[k]=BPART[k].map(([m,P])=>{const a=`<path d="${CR(P)}"/><path d="${CR(MIR(P))}"/>`;return m?`<g class="bm" data-m="${m}">${a}</g>`:`<g class="bn">${a}</g>`}).join('');
 const bLv=v=>v<=0?0:v<5?1:v<10?2:v<=20?3:4;
 const BLAB=['sin series','poco','va bien','en rango','mucho'];
-function bodyHTML(c,sel){const lv=m=>bLv(c[m]||0),fig=(k,t)=>`<figure class="bf"><svg viewBox="16 4 128 336" class="bfig" role="img" aria-label="${t}: ${MUS.map(m=>`${m} ${fmtN(Math.round((c[m]||0)*2)/2)}`).join(', ')}"><path class="bsil" d="${BSIL}"/><ellipse class="bsil" cx="80" cy="26" rx="13" ry="16"/>${BFIG[k].replace(/class="bm" data-m="([^"]+)"/g,(_,m)=>`class="bm${m===sel?' sel':''}" data-m="${m}" data-l="${lv(m)}"`)}</svg><figcaption>${t}</figcaption></figure>`;
- return `<div class="bodies">${fig('f','Frente')}${fig('b','Espalda')}</div><div class="bleg" aria-hidden="true">${[0,1,2,3,4].map(i=>`<span><i class="l${i}"></i>${['0','1–4','5–9','10–20','+20'][i]}</span>`).join('')}</div>`}
+function bodyHTML(c,sel,noLeg){const lv=m=>bLv(c[m]||0),fig=(k,t)=>`<figure class="bf"><svg viewBox="16 4 128 336" class="bfig" role="img" aria-label="${t}: ${MUS.map(m=>`${m} ${fmtN(Math.round((c[m]||0)*2)/2)}`).join(', ')}"><path class="bsil" d="${BSIL}"/><ellipse class="bsil" cx="80" cy="26" rx="13" ry="16"/>${BFIG[k].replace(/class="bm" data-m="([^"]+)"/g,(_,m)=>`class="bm${m===sel?' sel':''}" data-m="${m}" data-l="${lv(m)}"`)}</svg><figcaption>${t}</figcaption></figure>`;
+ return `<div class="bodies">${fig('f','Frente')}${fig('b','Espalda')}</div>`+(noLeg?'':`<div class="bleg" aria-hidden="true">${[0,1,2,3,4].map(i=>`<span><i class="l${i}"></i>${['0','1–4','5–9','10–20','+20'][i]}</span>`).join('')}</div>`)}
 let BPER=7,BSEL='';
 function bodyVals(days){const from=ymd(addD(new Date(),-(days-1))),L=S.sessions.filter(s=>s.date>=from),{c}=musSets(L),first=S.sessions.reduce((a,s)=>s.date<a?s.date:a,ymd(new Date())),span=Math.min(days,Math.round((new Date(ymd(new Date()))-new Date(first))/864e5)+1),k=Math.max(1,span/7);for(const m in c)c[m]=c[m]/k;return c}
-function renderBody(){const box=$('#bMap');if(!box)return;const c=BPER===7?musSets(weekStats(mon(new Date())).L).c:bodyVals(BPER);box.innerHTML=bodyHTML(c,BSEL)+`<p class="binfo" id="bInfo" aria-live="polite">${BSEL?bInfo(BSEL,c):'Toca un músculo para ver sus series.'}</p>`;box._c=c}
+function renderBody(){const box=$('#bMap');if(!box)return;$('#bCmp').hidden=!(CLOUD_OK&&AUTH&&S.fr);const c=BPER===7?musSets(weekStats(mon(new Date())).L).c:bodyVals(BPER);box.innerHTML=bodyHTML(c,BSEL)+`<p class="binfo" id="bInfo" aria-live="polite">${BSEL?bInfo(BSEL,c):'Toca un músculo para ver sus series.'}</p>`;box._c=c}
 function bInfo(m,c){const v=Math.round((c[m]||0)*2)/2;return `<b>${esc(m)}</b> · ${fmtN(v)} ${v===1?'serie':'series'} ${BPER===7?'esta semana':'por semana en promedio'} · ${BLAB[bLv(v)]}`}
 $('#bPer').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(!b)return;BPER=+b.dataset.bp;$$('#bPer [data-bp]').forEach(x=>x.classList.toggle('on',x===b));renderBody();buzz(6)});
 let WBC={};
@@ -1940,7 +2066,7 @@ async function token(){if(!AUTH)return null;if(Date.now()<AUTH.exp)return AUTH.a
  catch(e){if(!/fetch|network/i.test(e.message)){AUTH=null;saveAuth();renderAcct();openAuth();toast('Tu sesión venció: vuelve a iniciar sesión')}return null}}
 async function rest(method,qs,body){const t=await token();if(!t)throw new Error('sin sesión');const h={apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'};if(method==='POST')h.Prefer='resolution=merge-duplicates,return=minimal';
  const r=await fetch(SB_URL+'/rest/v1/forja_data'+qs,{method,headers:h,body:body?JSON.stringify(body):undefined});if(!r.ok){let m='Error '+r.status;try{const j=await r.json();m=j.message||m}catch(e){}throw new Error(m)}return method==='GET'?r.json():null}
-const CFGK=['name','avatar','inc','notes','dl','dlSkip','routine','planBk','onb','tours','goal','skills','picks','pl','plan','meas','achSeen','gym','vid','sound','vol','voice','next','u'];
+const CFGK=['share','fr','name','avatar','inc','notes','dl','dlSkip','routine','planBk','onb','tours','goal','skills','picks','pl','plan','meas','achSeen','gym','vid','sound','vol','voice','next','u'];
 const pack=()=>{const c={};for(const k of CFGK)c[k]=S[k];return{v:3,sessions:S.sessions.map(clean),del:S.del,cfg:c}};
 function unpack(d){if(!d||typeof d!=='object')return false;let ch=false;
  const del=new Set([...(S.del||[]),...(Array.isArray(d.del)?d.del:[])]),loc={};for(const s of S.sessions)loc[s.id]=s;
@@ -2075,10 +2201,10 @@ function renderProf(){const n=dispName();$('#pfRt').textContent=RT.n;$('#pfRtD')
  const st=streaks(),L=[...S.sessions].sort((a,b)=>a.date<b.date?-1:1),ach=new Set([...achNow(),...(S.achSeen||[]).filter(id=>ACHL().some(a=>a.id===id))]).size,f=L[0]?pd(L[0].date):null;
  $('#pfStats').innerHTML=[[S.sessions.length.toLocaleString('es-CO'),S.sessions.length===1?'sesión':'sesiones'],[st.cur,st.cur===1?'semana seguida':'semanas seguidas'],[`${ach}/${ACHL().length}`,'logros']].map(([v,l])=>`<div><b class="d">${esc(v)}</b><span>${l}</span></div>`).join('')+(f?`<p class="pfsince">Entrenando desde el ${f.getDate()} de ${MES[f.getMonth()]} de ${f.getFullYear()}</p>`:'');
  renderAcct();renderLock()}
-function openProf(){const b=$('#brand');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');renderProf();const p=$('#prof');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
+function openProf(){setTimeout(renderFriends,0);const b=$('#brand');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');renderProf();const p=$('#prof');p.hidden=false;$('.pnb',p).scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));buzz(10)}
 function closeProf(){const p=$('#prof');p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.hidden=true},550)}
 $('#brand').onclick=openProf;$('#pfx').onclick=closeProf;
-$('#pfName').addEventListener('change',e=>{const n=cleanNick(e.target.value);if(n.length<2){e.target.value=S.name||'';toast('El apodo necesita al menos 2 letras');return}S.name=n;save(true);renderHead();renderProf();toast('Apodo guardado')});
+$('#pfName').addEventListener('change',e=>{const n=cleanNick(e.target.value);if(n.length<2){e.target.value=S.name||'';toast('El apodo necesita al menos 2 letras');return}S.name=n;save(true);renderHead();renderProf();toast('Apodo guardado');if(S.fr&&CLOUD_OK&&AUTH)frMe().catch(()=>{})});
 $('#pfName').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AUTH&&Date.now()-LASTSYNC>20000)cloudSync()});
 window.addEventListener('online',()=>{if(AUTH)cloudSync()});
@@ -2100,7 +2226,7 @@ function boot(data){if(!draft&&data&&data.draft){const dr=data.draft;if(dr.day==
  const OA=CLOUD_OK&&!AND?oauthReturn():{};
  if(CLOUD_OK&&OA.code){renderAcct();finishOAuth(OA.code)}
  else if(CLOUD_OK&&OA.err&&!AUTH){renderAcct();window.onOAuthError(OA.err)}
- else if(CLOUD_OK){renderAcct();if(AUTH){if(!S.owner){S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false}setTimeout(async()=>{await cloudSync();maybeOnb()},400)}else openAuth()}else setTimeout(maybeOnb,900)}
+ else if(CLOUD_OK){renderAcct();if(AUTH){if(!S.owner){S.owner=AUTH.uid;APPLY=true;saveLocal();APPLY=false}setTimeout(async()=>{await cloudSync();maybeOnb();if(S.fr)frBoot()},400)}else openAuth()}else setTimeout(maybeOnb,900)}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

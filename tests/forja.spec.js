@@ -174,3 +174,47 @@ test('entrenamiento libre: elegir ejercicios, crear uno propio y guardar', async
   await expect(page.locator('#goLbl')).toHaveText(before); // no cambia el orden de la rutina
   expect(errors).toEqual([]);
 });
+
+test('amigos: código, agregar, aceptar y comparar', async ({ page }) => {
+  const monday = (() => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  const list = [
+    { user_id: 'u-valen', nick: 'Valen', state: 'in', share: false, stats: null },
+    { user_id: 'u-sebas', nick: 'Sebas', state: 'friend', share: true, stats: { v: 1, wkm: monday, wk: 2, goal: 4, cur: 3, best: 5, n: 20, pr: 8, rt: 'Push Pull Legs', m7: { Pecho: 9 }, m30: { Pecho: 10 }, upd: Date.now() } },
+  ];
+  const calls = [];
+  await mockSupabase(page);
+  await page.route('**/rest/v1/rpc/**', async (route, req) => {
+    const fn = req.url().split('/rpc/')[1];
+    const body = JSON.parse(req.postData() || '{}');
+    calls.push([fn, body]);
+    const json = v => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(v) });
+    if (fn === 'forja_me') return json('QK7M3PXA');
+    if (fn === 'forja_friends_list') return json(list);
+    if (fn === 'forja_add_friend') {
+      if (body.p_code === 'ZZZZZZZZ') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"codigo no encontrado"}' });
+      list.push({ user_id: 'u-juan', nick: 'Juan', state: 'out', share: false, stats: null });
+      return json('Juan');
+    }
+    if (fn === 'forja_answer_friend') { list[0].state = 'friend'; return route.fulfill({ status: 204, body: '' }); }
+    return route.fulfill({ status: 204, body: '' });
+  });
+  const errors = await openApp(page, { data: withName() });
+  await page.click('#brand');
+  await expect(page.locator('#frCode')).toHaveText('QK7M-3PXA');
+  await page.fill('#frIn', 'zzzzzzzz');
+  await page.click('#frGo');
+  await expect(page.locator('#frErr')).toContainText('No encontramos ese código');
+  await page.fill('#frIn', 'JU4N2345');
+  await page.click('#frGo');
+  await expect(page.locator('#frList')).toContainText('Juan');
+  await page.click('[data-fa="u-valen"]');
+  await expect(page.locator('[data-fc="u-valen"]')).toBeVisible();
+  // compartir manda el resumen; sin compartir no manda nada
+  expect(calls.filter(c => c[0] === 'forja_me').every(c => !c[1].p_share && Object.keys(c[1].p_stats).length === 0)).toBe(true);
+  await page.click('#frShare');
+  await expect.poll(() => calls.filter(c => c[0] === 'forja_me' && c[1].p_share).length).toBe(1);
+  await page.click('[data-fc="u-sebas"]');
+  await expect(page.locator('#cmpT')).toHaveText('Tú y Sebas');
+  await expect(page.locator('#cmpb .bfig')).toHaveCount(4);
+  expect(errors).toEqual([]);
+});

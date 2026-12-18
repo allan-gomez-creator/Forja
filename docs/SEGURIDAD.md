@@ -27,6 +27,18 @@ Revisión de los 20 puntos de seguridad antes de publicar (13 de diciembre de 20
 | 19 | Forzar HTTPS | ✅ | Supabase y Netlify solo sirven HTTPS (con HSTS). En Android, `usesCleartextTraffic="false"` bloquea cualquier conexión sin cifrar. |
 | 20 | Escanear dependencias | ✅ | La web no tiene dependencias. Android usa 4 librerías oficiales de AndroidX/Kotlin con versión fija; Dependabot (`.github/dependabot.yml`) avisa cada semana si hay versiones con fallos. |
 
+## Amigos (versión 1.9)
+
+El esquema está en `supabase/amigos.sql`.
+
+- **Perfil mínimo:** `forja_profiles` guarda el código de amigo, el apodo y, solo si la persona activa *Compartir mi progreso*, un resumen (días de la semana, racha, número de sesiones y récords, nombre de la rutina y series por músculo). Nunca se comparten pesos, notas, fotos, medidas ni el correo.
+- **Si no comparte, no se guarda resumen:** `forja_me` guarda `{}` cuando el interruptor está apagado, y al apagarlo borra el resumen anterior.
+- **Código difícil de adivinar:** 8 caracteres de un alfabeto de 32 (más de un billón de combinaciones), generado en la base de datos con `gen_random_bytes`.
+- **Las tablas solo dejan leer lo propio:** RLS en `forja_profiles` (tu fila) y en `forja_friends` (tus solicitudes). Nadie puede insertar, cambiar ni borrar filas directamente; no hay permisos de escritura para `anon` ni `authenticated`.
+- **Todo lo demás pasa por funciones** (`forja_me`, `forja_add_friend`, `forja_answer_friend`, `forja_remove_friend`, `forja_friends_list`), que usan `auth.uid()`, tienen `search_path` vacío y solo las puede ejecutar `authenticated`. La lista de amigos solo devuelve el resumen de alguien si ya son amigos **y** esa persona comparte.
+- **Límite de solicitudes:** máximo 30 solicitudes pendientes enviadas por cuenta.
+- Al borrar una cuenta en Supabase se borran su perfil y sus amistades (`on delete cascade`).
+
 ## Ajustes que se hacen en el panel de Supabase
 
 1. **Contraseñas** — Auth → proveedor Email: mínimo 8 caracteres y exigir minúsculas, mayúsculas, números y símbolos. La app ya pide lo mismo al crear la cuenta.

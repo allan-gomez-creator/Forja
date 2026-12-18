@@ -472,6 +472,36 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
+        /** Número de compilación del APK instalado (0 si se compiló en el computador). */
+        @JavascriptInterface
+        public int buildNum() {
+            return BuildConfig.BUILD_NUM;
+        }
+
+        /** Abre en el navegador la descarga de un APK nuevo, solo desde los Releases de Forja. */
+        @JavascriptInterface
+        public void openUpdate(String url) {
+            if (url == null || !url.startsWith("https://github.com/allan-gomez-creator/Forja/releases/download/build-") || !url.endsWith(".apk")) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        /** Comparte un texto corto (por ejemplo, el código de amigo) con WhatsApp u otra app. */
+        @JavascriptInterface
+        public void shareText(String text, String title) {
+            if (text == null || text.length() > 2000) return;
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, title == null || title.isEmpty() ? "Compartir" : title));
+            });
+        }
+
         /** Descanso en la pantalla bloqueada: cuenta regresiva hasta "end" (milisegundos) y aviso al terminar. */
         @JavascriptInterface
         public void restStart(double end, String title, String text, String doneTitle) {

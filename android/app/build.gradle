@@ -10,8 +10,14 @@ android {
         applicationId "com.entreno.app"
         minSdk 26
         targetSdk 35
-        versionCode 9
-        versionName "1.8"
+        versionCode 10
+        versionName "1.9"
+        // Número de compilación de GitHub Actions (0 en tu computador): sirve para avisar cuando hay un APK más nuevo
+        buildConfigField "int", "BUILD_NUM", (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     // En GitHub Actions se firma con tu llave de depuración (secreto DEBUG_KEYSTORE_B64)
