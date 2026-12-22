@@ -39,6 +39,13 @@ El esquema está en `supabase/amigos.sql`.
 - **Límite de solicitudes:** máximo 30 solicitudes pendientes enviadas por cuenta.
 - Al borrar una cuenta en Supabase se borran su perfil y sus amistades (`on delete cascade`).
 
+## Notificaciones push (versión 2.0)
+
+- Los tokens de cada celular se guardan en `forja_push`, sin acceso directo desde la app: solo con `forja_push_register` / `forja_push_unregister` (para tu propia cuenta). Al cerrar sesión se borra el token.
+- La función `forja-push` exige sesión y solo avisa por solicitudes reales que todavía no se han notificado (columnas `req_n` y `acc_n`): no sirve para mandar avisos a cualquiera ni para repetirlos.
+- La clave de Firebase (`FCM_SERVICE_ACCOUNT`) vive solo en los secretos de Supabase, nunca en la app ni en GitHub.
+- En Android, el token solo pasa a la web si tiene un formato seguro, y la notificación solo abre la propia app.
+
 ## Ajustes que se hacen en el panel de Supabase
 
 1. **Contraseñas** — Auth → proveedor Email: mínimo 8 caracteres y exigir minúsculas, mayúsculas, números y símbolos. La app ya pide lo mismo al crear la cuenta.

@@ -244,6 +244,8 @@ public class MainActivity extends AppCompatActivity {
             web.loadUrl(START_URL);
         }
         handleAuthIntent(getIntent());
+        handlePushIntent(getIntent());
+        FcmService.fetchToken(this, t -> queueJs("window.onPushToken&&window.onPushToken('" + t + "')"));
     }
 
     // ---------- Volver de Google ----------
@@ -253,6 +255,21 @@ public class MainActivity extends AppCompatActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleAuthIntent(intent);
+        handlePushIntent(intent);
+    }
+
+    /** Al tocar una notificación de amigos se abre el perfil en la sección Amigos. */
+    private void handlePushIntent(Intent intent) {
+        if (intent == null) return;
+        String open = intent.getStringExtra(FcmService.EXTRA_OPEN);
+        if (!"amigos".equals(open)) return;
+        intent.removeExtra(FcmService.EXTRA_OPEN);
+        queueJs("window.onPushOpen&&window.onPushOpen('amigos')");
+    }
+
+    private void queueJs(String js) {
+        pendingJs = pendingJs == null ? js : pendingJs + ";" + js;
+        runOnUiThread(this::runPendingJs);
     }
 
     private void handleAuthIntent(Intent intent) {
@@ -488,6 +505,12 @@ public class MainActivity extends AppCompatActivity {
                 } catch (Exception ignored) {
                 }
             });
+        }
+
+        /** Token de notificaciones push de este celular ("" si todavía no hay). */
+        @JavascriptInterface
+        public String pushToken() {
+            return FcmService.savedToken(MainActivity.this);
         }
 
         /** Comparte un texto corto (por ejemplo, el código de amigo) con WhatsApp u otra app. */

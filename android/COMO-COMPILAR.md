@@ -32,7 +32,9 @@ Con internet carga la fuente Archivo; sin internet usa la fuente del sistema.
 | Respaldo | "Compartir respaldo" lo manda a Drive, WhatsApp o donde quieras |
 | Recordatorios | En Plan → Ajustes: hora y días; avisa qué día toca y no suena si ese día ya entrenaste |
 
-⚠ El identificador interno sigue siendo `com.entreno.app`: así el APK nuevo se instala encima del anterior y no pierdes tus datos.
+El identificador de la app es `com.forja.app` (desde la versión 2.0, pensando en Google Play). El código Java sigue en la carpeta `com/entreno/app` y el regreso del login con Google sigue usando `com.entreno.app://login-callback`; eso no cambia nada para quien usa la app.
+
+Las notificaciones push usan Firebase: `app/google-services.json` va en el repositorio (no es secreto; igual queda dentro del APK). La clave privada de la cuenta de servicio **no** va aquí: se guarda como secreto `FCM_SERVICE_ACCOUNT` en Supabase → Edge Functions.
 
 ## Pasar tus datos de la web al APK
 

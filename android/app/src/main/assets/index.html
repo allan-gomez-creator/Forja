@@ -689,7 +689,7 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
     <button class="ghost lnkb" id="pfTour" type="button" style="margin-top:4px">Ver el recorrido otra vez</button>
     <div class="faq" id="faq"></div>
     <h3 class="gh">Acerca de Forja</h3>
-    <p class="mute sm" id="verL">Versión 1.9 · Hecha por Allan Gómez · Bogotá</p>
+    <p class="mute sm" id="verL">Versión 2.0 · Hecha por Allan Gómez · Bogotá</p>
     <button class="ghost lnkb" id="updChk" type="button" hidden>Buscar actualización</button>
     <a class="ghost lnkb" href="https://github.com/allan-gomez-creator/Forja" target="_blank" rel="noopener">Ver el código en GitHub</a>
   </div>
@@ -1872,7 +1872,7 @@ function showUpd(manual){if(!UPD)return;if(!manual){let sn={};try{sn=JSON.parse(
 $('#updGo').onclick=()=>{if(UPD&&AND&&AND.openUpdate)AND.openUpdate(UPD.url);$('#upd').hidden=true};
 $('#updNo').onclick=()=>{if(UPD)try{localStorage.setItem('forja.updNo',JSON.stringify({n:UPD.n,t:Date.now()}))}catch(e){}$('#upd').hidden=true};
 $('#updChk').onclick=()=>checkUpd(true);
-if(myBuild()){$('#updChk').hidden=false;$('#verL').textContent=`Versión 1.9 (compilación ${myBuild()}) · Hecha por Allan Gómez · Bogotá`;setTimeout(()=>checkUpd(false),2500)}
+if(myBuild()){$('#updChk').hidden=false;$('#verL').textContent=`Versión 2.0 (compilación ${myBuild()}) · Hecha por Allan Gómez · Bogotá`;setTimeout(()=>checkUpd(false),2500)}
 /* ---------- amigos ---------- */
 const FR={code:'',list:null,cmp:null,per:7,del:0};
 const frOn=()=>!!(CLOUD_OK&&AUTH);
@@ -1883,7 +1883,16 @@ const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'····-····';
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function myStats(){const ds=dates(),st=streaks(),m=mon(new Date()),r=x=>Object.fromEntries(MUS.map(k=>[k,Math.round((x[k]||0)*2)/2]));let pr=0;try{pr=prEvents().length}catch(e){}
  return{v:1,wkm:ymd(m),wk:wCount(m,ds),goal:S.goal,cur:st.cur,best:st.best,n:S.sessions.length,pr,rt:RT.n,m7:r(musSets(weekStats(m).L).c),m30:r(bodyVals(30)),upd:Date.now()}}
-async function frMe(){const c=await rpc('forja_me',{p_nick:dispName()||'Sin apodo',p_share:!!S.share,p_stats:S.share?myStats():{}});if(typeof c==='string'&&c){FR.code=c;if(!S.fr){S.fr=1;save(true)}}return FR.code}
+async function frMe(){const c=await rpc('forja_me',{p_nick:dispName()||'Sin apodo',p_share:!!S.share,p_stats:S.share?myStats():{}});if(typeof c==='string'&&c){FR.code=c;if(!S.fr){S.fr=1;save(true)}pushReg()}return FR.code}
+/* notificaciones push (solo APK con Firebase) */
+let PUSH_T='';try{PUSH_T=AND&&AND.pushToken?AND.pushToken()||'':''}catch(e){}
+window.onPushToken=t=>{if(typeof t==='string'&&/^[\w:-]{20,4096}$/.test(t)){PUSH_T=t;pushReg()}};
+window.onPushOpen=k=>{if(k!=='amigos'||!AUTH)return;openProf();setTimeout(()=>{const b=$('#frBox');if(b&&!b.hidden)b.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})},700)};
+async function pushReg(){if(!PUSH_T||!frOn()||!S.fr)return;const k=(AUTH.uid||'')+'|'+PUSH_T;let old='';try{old=localStorage.getItem('forja.pushK')||''}catch(e){}if(old===k)return;
+ try{await rpc('forja_push_register',{p_token:PUSH_T});localStorage.setItem('forja.pushK',k)}catch(e){}}
+async function pushUnreg(){if(!PUSH_T||!AUTH)return;try{await rpc('forja_push_unregister',{p_token:PUSH_T})}catch(e){}try{localStorage.removeItem('forja.pushK')}catch(e){}}
+async function pushSend(){try{const t=await token();if(!t)return;fetch(SB_URL+'/functions/v1/forja-push',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}).catch(()=>{})}catch(e){}}
+function pushAsk(){if(!AND||!AND.canNotify||AND.canNotify())return;let a=0;try{a=+localStorage.getItem('forja.pushAsk')||0}catch(e){}if(a)return;try{localStorage.setItem('forja.pushAsk','1')}catch(e){}setTimeout(()=>AND.askNotify(),800)}
 async function frLoad(){const L=await rpc('forja_friends_list',{});FR.list=Array.isArray(L)?L:[];frDot();return FR.list}
 async function frBoot(){if(!frOn())return;try{if(S.share||!FR.code)await frMe();const L=await frLoad(),inc=L.filter(f=>f.state==='in');if(inc.length)toast(inc.length===1?`${inc[0].nick||'Alguien'} quiere ser tu amigo en Forja`:`Tienes ${inc.length} solicitudes de amistad`)}catch(e){}}
 function frDot(){const n=(FR.list||[]).filter(f=>f.state==='in').length,b=$('#brand');b.classList.toggle('frn',n>0);b.setAttribute('aria-label',n?`Abrir tu perfil: ${n===1?'1 solicitud':n+' solicitudes'} de amistad`:'Abrir tu perfil')}
@@ -1908,12 +1917,12 @@ $('#frCodeB').onclick=async()=>{if(!FR.code){toast('Tu código aún no está lis
 $('#frIn').addEventListener('input',e=>{const c=cleanCode(e.target.value).slice(0,8);const v=c.length>4?c.slice(0,4)+'-'+c.slice(4):c;if(e.target.value!==v)e.target.value=v;$('#frErr').textContent=''});
 $('#frAdd').addEventListener('submit',async e=>{e.preventDefault();const c=cleanCode($('#frIn').value),go=$('#frGo');if(c.length!==8){$('#frErr').textContent='El código tiene 8 letras y números.';$('#frIn').focus();return}
  if(c===FR.code){$('#frErr').textContent='Ese es tu propio código.';return}go.disabled=true;
- try{if(!FR.code)await frMe();const n=await rpc('forja_add_friend',{p_code:c});await frLoad();paintFrList();$('#frIn').value='';const f=(FR.list||[]).find(x=>x.nick===n&&x.state==='friend');toast(f?`Ahora eres amigo de ${n||'tu amigo'}`:`Solicitud enviada a ${n||'tu amigo'}`);buzz(12)}
+ try{if(!FR.code)await frMe();const n=await rpc('forja_add_friend',{p_code:c});pushSend();pushAsk();await frLoad();paintFrList();$('#frIn').value='';const f=(FR.list||[]).find(x=>x.nick===n&&x.state==='friend');toast(f?`Ahora eres amigo de ${n||'tu amigo'}`:`Solicitud enviada a ${n||'tu amigo'}`);buzz(12)}
  catch(er){$('#frErr').textContent=frMsg(er.message)}finally{go.disabled=false}});
 $('#frList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.fc){openCmp(b.dataset.fc);return}
  const id=b.dataset.fa||b.dataset.fn;if(!id)return;const f=(FR.list||[]).find(x=>x.user_id===id);b.disabled=true;
- try{if(b.dataset.fa)await rpc('forja_answer_friend',{p_user:id,p_accept:true});else if(f&&f.state==='in')await rpc('forja_answer_friend',{p_user:id,p_accept:false});else await rpc('forja_remove_friend',{p_user:id});
+ try{if(b.dataset.fa){await rpc('forja_answer_friend',{p_user:id,p_accept:true});pushSend();pushAsk()}else if(f&&f.state==='in')await rpc('forja_answer_friend',{p_user:id,p_accept:false});else await rpc('forja_remove_friend',{p_user:id});
   await frLoad();paintFrList();toast(b.dataset.fa?`Ahora eres amigo de ${f&&f.nick||'tu amigo'}`:f&&f.state==='in'?'Solicitud rechazada':'Solicitud cancelada');buzz(10)}
  catch(er){b.disabled=false;toast(frMsg(er.message))}});
 function relT(t){const d=(Date.now()-(+t||0))/6e4;if(!t||d<0)return'';if(d<2)return'hace un momento';if(d<60)return`hace ${Math.round(d)} min`;if(d<1440)return`hace ${Math.round(d/60)} h`;const x=new Date(+t);return d<2880?'ayer':`el ${x.getDate()} de ${MES[x.getMonth()]}`}
@@ -2155,7 +2164,7 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#
   await afterLogin()}
  catch(err){$('#aErr').textContent=aerr(err.message||String(err))}
  finally{go.classList.remove('busy')}});
-$('#acctOut').onclick=async()=>{if(!AUTH)return;const b=$('#acctOut');b.classList.add('busy');if(DIRTY){try{await cloudSync(true)}catch(e){}}const t=AUTH.at;AUTH=null;saveAuth();LASTSYNC=0;b.classList.remove('busy');
+$('#acctOut').onclick=async()=>{if(!AUTH)return;const b=$('#acctOut');b.classList.add('busy');if(DIRTY){try{await cloudSync(true)}catch(e){}}await pushUnreg();FR.code='';FR.list=null;frDot();const t=AUTH.at;AUTH=null;saveAuth();LASTSYNC=0;b.classList.remove('busy');
  closeProf();closeSet();if(!run.hidden)closeRun();renderAcct();openAuth();toast('Sesión cerrada');try{await sbAuth('logout',{},t)}catch(e){}};
 $('#acctSyncBtn').onclick=()=>{cloudSync(true)};
 $('#pwTgl').onclick=()=>{const b=$('#pwBox');b.hidden=!b.hidden;if(!b.hidden){$('#pfCur').value=$('#pfPass').value='';$('#pfErr').textContent='';pfCheck();setTimeout(()=>$('#pfCur').focus(),100)}};
