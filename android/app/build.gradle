@@ -51,7 +51,7 @@ android {
 dependencies {
     // Alinea todas las librerías de Kotlin a la misma versión (evita "Duplicate class kotlin...")
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
-    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.webkit:webkit:1.11.0'
     implementation 'androidx.biometric:biometric:1.1.0'
     // Notificaciones push (Firebase Cloud Messaging)
